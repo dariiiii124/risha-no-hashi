@@ -32,6 +32,7 @@ main,.in{max-width:680px;margin:0 auto;padding-inline:18px}
 .bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 #start{width:100%;min-height:74px;font-size:22px;border-radius:18px;margin-top:20px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{background:var(--soft);border-radius:16px;padding:14px 16px}.note{margin-top:16px}.note button:not(.go){background:var(--bg)}.two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1.5px solid var(--line)}.trio div{padding:12px 4px;text-align:center}.trio div+div{border-left:1.5px solid var(--line)}.trio b{display:block;font-size:25px}
 </style>
 <div id="scene">
@@ -40,12 +41,15 @@ main,.in{max-width:680px;margin:0 auto;padding-inline:18px}
  <div class="in count"><span>いま覚えている</span><b class="big" id="known">0</b><span id="total"></span></div>
 </div>
 <main class="stack">
+ <div id="behind" class="note" hidden><b>シートに続きの記録があります。</b><p id="behindt"></p><div class="two2"><button class="go" id="bget">続きにもどす</button><button id="bforce">この端末の記録を使う</button></div></div>
+ <div id="fam" class="note" hidden><span class="sub">家族から</span><p id="famt"></p></div>
  <button class="go" id="start"></button>
  <p class="sub" id="startnote" style="text-align:center"></p>
  <div class="seg" id="subj"><button data-s="all">おまかせ</button><button data-s="r">理科だけ</button><button data-s="s">社会だけ</button></div>
  <div><div style="display:flex;justify-content:space-between"><b>今日のぶん</b><span id="todaytxt"></span></div><div class="bar"><i id="todaybar"></i></div></div>
  <div class="trio"><div><b class="big" id="run"></b><span class="sub">連続日数</span></div><div><b class="big" id="pass"></b><span class="sub">休み券</span></div><div><b class="big" id="rate"></b><span class="sub">7日の正答率</span></div></div>
  <p id="reward"></p>
+<p class="sub" id="syerr" hidden>家族のシートへの送信が止まっています。学習はそのまま続けられます。</p>
  <p class="sub">1日10問で連続記録がのびます。5日続くごとに休み券が1枚もらえて、休んだ日に自動で使われます。</p>
 </main>
 </section>
@@ -124,10 +128,14 @@ ul{margin:0;padding-left:1.3em}li+li{margin-top:7px}a{color:inherit}
 
 <section id="v-set" hidden><main class="stack" style="padding-top:22px">
  <h2>ごほうび</h2><p class="sub">「いま覚えている」がこの数に届いたらもらえるもの。家族と一緒に決めよう。</p><div id="rws" class="stack"></div>
- <h2 class="gap">進め方</h2>
+ <h2 class="gap">進め方</h2><p class="sub" id="lockn" hidden>うすくなっている項目は、家族のシートで決めています。</p>
  <label>1日の新しい問題<select id="pace"><option value="8">ゆっくり(8問)</option><option value="12">ふつう(12問)</option><option value="20">全力(20問)</option></select></label><p class="sub" id="pacenote"></p>
  <label>用語の問題の答え方<select id="mode"><option value="self">選択肢なし+ときどき抜き打ち(おすすめ)</option><option value="one">候補を1つずつ判定</option><option value="four">4択</option></select></label><p class="sub">選択肢なしは、答えを見てから自分で判定します。4回に1回ほど、候補が1つずつ出る抜き打ちに変わります。</p>
  <label>入試の日<input type="date" id="exam"></label>
+ <h2 class="gap">家族のシートとつなぐ</h2><p class="sub">つなぐと、解いた日・問題数・正答率・時間・まちがえた問題が、家族のGoogleスプレッドシートに送られます。記録のバックアップも自動でとられます。</p>
+ <div id="syoff" class="stack"><label>接続用のURL<input id="syurl" type="url" autocomplete="off" placeholder="https://script.google.com/…/exec"></label><button class="go" id="sygo">つなぐ</button></div>
+ <div id="syon" class="stack"><button id="synow">今すぐ送る</button><button id="syget">シートの記録からもどす</button><button id="systop">つなぐのをやめる</button></div>
+ <p id="symsg" role="status" class="sub"></p>
  <h2 class="gap">記録のバックアップ</h2><p class="sub">記録は、この端末のこのブラウザの中だけに保存されます。消えることもあるので、週に1回、下の文字をコピーしてLINEやメモに残してください。機種変更のときも同じ方法で移せます。</p>
  <button id="bk">バックアップをコピー</button><p id="bkmsg" class="sub" role="status"></p>
  <label>もどすとき<textarea id="rs" rows="3" placeholder="ここにバックアップの文字をはりつける"></textarea></label><button id="rsb">この記録にもどす</button>
@@ -907,6 +915,7 @@ function home(){
   const tot=L[0]+left;$('todaytxt').textContent=`${L[0]}問 / ${tot}問`;$('todaybar').style.width=(tot?L[0]/tot*100:100)+'%';
   $('run').textContent=sk.run;$('pass').textContent=sk.pass;
   let a=0,b=0;for(let i=0;i<7;i++){const l=st.log[t-i];if(l){a+=l[0];b+=l[1]}}$('rate').textContent=a?Math.round(b/a*100)+'%':'—';
+  $('fam').hidden=!(sy.url&&sy.msg);$('famt').textContent=sy.msg||'';$('syerr').hidden=!(sy.url&&sy.err&&Date.now()-(sy.at||0)>1728e5);$('behind').hidden=!(sy.url&&sy.behind);$('behindt').textContent=`シートには${sy.behind}問、この端末には${total(st)}問の記録があります。`;
   const i=MS.findIndex((m,i)=>!st.got.includes(i));
   $('reward').innerHTML=i<0?'<b>ごほうび全部達成。</b>':`<b>次のごほうびまで、あと${Math.max(0,MS[i]-k)}問。</b> ${st.set.rw[i]?esc(st.set.rw[i]):'<span class="sub">中身は「設定」で決められます。</span>'}`;
 }
@@ -920,7 +929,7 @@ function record(it,g){
   const old=get(id),l=st.log[t]||=[0,0,0];
   it.prev=st.c[id];const m=nextMemory(old,g,t);
   st.c[id]=[+m.S.toFixed(3),+m.D.toFixed(2),t,nextDue(id,m.S,t,examDay()),(old?.ok||0)+(g>1),(old?.ng||0)+(g===1)];
-  l[0]++;if(g>1){l[1]++;ses.ok++}if(!old)l[2]++;save();
+  l[3]=(l[3]||0)+Math.min(90,Math.round((Date.now()-(ses.t0||Date.now()))/1e3));l[0]++;if(g>1){l[1]++;ses.ok++}if(!old)l[2]++;save();
 }
 // 1問ぶんの形をそろえる。図の問題はここで毎回作り直す
 const XY=a=>`Xは${a[0]==='正'?'正しい':'誤り'}・Yは${a[1]==='正'?'正しい':'誤り'}`;
@@ -933,7 +942,7 @@ function face(c){
 }
 const ansText=f=>f.k==='num'?(f.tol>1?'約':'')+f.a+f.u:f.a;
 function card(){
-  const it=ses.q[ses.i],c=it.c,m=get(c.id),f=it.f=face(c);ses.g=null;ses.pick=[];
+  const it=ses.q[ses.i],c=it.c,m=get(c.id),f=it.f=face(c);ses.g=null;ses.pick=[];ses.t0=Date.now();
   let k=f.k;if(k==='rec'){const md=st.set.mode;k=md==='four'?'four':md==='one'||(m&&!it.again&&Math.random()<.25)?'one':'rec'}
   ses.k=k;
   $('pbar').style.width=ses.done/ses.n*100+'%';$('pn').textContent=`${Math.min(ses.done+1,ses.n)}/${ses.n}`;
@@ -969,7 +978,7 @@ function finish(){
   $('dreward').innerHTML=hit.map(i=>`<div style="background:var(--accbg);color:var(--accink);border-radius:16px;padding:18px"><b class="big" style="font-size:22px">${MS[i]}問達成</b><p>${esc(st.set.rw[i]||'ごほうびを家族と決めよう')}</p></div>`).join('');
   $('again').textContent=dues(st.set.subj).length+newLeft(st.set.subj)?'もう10問':'おかわり10問';$('share').textContent='今日の記録をコピーして送る';
   $('dmiss').innerHTML=ses.miss.length?'<h3 style="margin-top:14px">今日のまちがい</h3>'+ses.miss.map(({f})=>`<div style="border-top:1.5px solid var(--line);padding-top:12px"><p style="white-space:pre-line">${esc(f.q)}</p>${f.svg||''}<p><b>${esc(ansText(f))}</b></p><p class="sub">${esc(f.x)}</p></div>`).join(''):'';
-  go('done');
+  go('done');sync();
 }
 function unitsV(){$('ulist').innerHTML=['r','s'].map(s=>`<h3 style="margin-top:22px">${s==='r'?'理科':'社会'}</h3>`+units.filter(u=>u.s===s).map(u=>{const m=cards.filter(c=>c.u===u.id),k=m.reduce((a,c)=>a+P(c.id),0);return`<button class="u" data-u="${u.id}"><span>${u.name}</span><span class="sub">${Math.round(k)}/${m.length}</span><span class="bar"><i style="width:${k/m.length*100}%"></i></span></button>`}).join('')).join('')}
 const rows=(id,d)=>$(id).innerHTML=d.map(([n,v])=>`<div class="r ${v<35?'lo':''}"><span>${n}</span><span class="b"><i style="width:${v*.72}%"></i>${v}%</span></div>`).join('');
@@ -989,12 +998,52 @@ function curve(){
 }
 function plan(){$('nai').value=st.set.nai;$('goal').value=st.set.goal;need();curve()}
 function pacenote(){const n=Math.ceil(news().length/st.set.pace),d=new Date(Date.now()+n*864e5);$('pacenote').textContent=news().length?`毎日続けると、${d.getMonth()+1}月${d.getDate()}日ごろに全問をひと通り終えます。`:'全問に一度は取り組みました。'}
-function setV(){$('pace').value=st.set.pace;$('mode').value=st.set.mode;$('exam').value=st.set.exam;$('rws').innerHTML=MS.map((m,i)=>`<label>${m}問${st.got.includes(i)?'(達成)':''}<input id="rw${i}" data-rw="${i}" maxlength="60" placeholder="例:${['好きなアイス','マンガ1冊','焼肉','合格祝いの予約'][i]}"></label>`).join('');MS.forEach((m,i)=>$('rw'+i).value=st.set.rw[i]);pacenote();$('bkmsg').textContent=''}
+function setV(){if(![...$('pace').options].some(o=>+o.value===st.set.pace))$('pace').add(new Option(`家族の設定(${st.set.pace}問)`,st.set.pace));$('pace').value=st.set.pace;$('mode').value=st.set.mode;$('exam').value=st.set.exam;$('rws').innerHTML=MS.map((m,i)=>`<label>${m}問${st.got.includes(i)?'(達成)':''}<input id="rw${i}" data-rw="${i}" maxlength="60" placeholder="例:${['好きなアイス','マンガ1冊','焼肉','合格祝いの予約'][i]}"></label>`).join('');MS.forEach((m,i)=>$('rw'+i).value=st.set.rw[i]);pacenote();$('bkmsg').textContent='';syncV()}
+// ---- 家族のシートとの連携。接続先はこの端末にだけ保存し、公開しているファイルには書かない
+const SK='risha-bridge-sync';let sy;try{sy=JSON.parse(localStorage.getItem(SK))}catch{}sy=sy||{};
+const saveSy=()=>{try{localStorage.setItem(SK,JSON.stringify(sy))}catch{}};
+const iso=n=>new Date(n*864e5).toISOString().slice(0,10),total=o=>Object.values(o.log).reduce((a,l)=>a+l[0],0);
+function setExam(v){if(v===st.set.exam)return;st.set.exam=v;for(const id in st.c){const c=st.c[id];c[3]=nextDue(id,c[0],c[2],examDay())}}
+function report(){
+  const t=today(),ks=Object.keys(st.log).map(Number),days=[];if(ks.length)for(let d=Math.min(...ks);d<=t;d++){const l=st.log[d]||[0,0,0,0];days.push([iso(d),l[0],l[1],l[2],Math.round((l[3]||0)/60)])}
+  const sn=u=>u.s==='r'?'理科':'社会',k=known(),i=MS.findIndex((m,i)=>!st.got.includes(i));
+  const us=units.map(u=>{const m=cards.filter(c=>c.u===u.id),x=m.map(c=>get(c.id)).filter(Boolean);return[sn(u),u.name,Math.round(m.reduce((a,c)=>a+P(c.id),0)*10)/10,m.length,x.length,x.reduce((a,c)=>a+c.ok,0),x.reduce((a,c)=>a+c.ng,0)]});
+  const weak=cards.filter(c=>get(c.id)?.ng).sort((a,b)=>get(b.id).ng-get(a.id).ng||P(a.id)-P(b.id)).slice(0,40).map(c=>{const m=get(c.id),f=face(c),v=c.gen&&f.k!=='rec';return[sn(U[c.u]),U[c.u].name,f.q.replace(/\s*\n\s*/g,' ')+(v?'(数字や図は毎回変わります)':c.gen?'(図の問題)':''),v?'':ansText(f),m.ng,m.ok,iso(m.last)]});
+  return{v:1,total:total(st),days,units:us,weak,streak:streakOf(st.log,t).run,known:k,all:cards.length,next:i<0?'全部達成':`${MS[i]}問(あと${Math.max(0,MS[i]-k)}問)${st.set.rw[i]?' '+st.set.rw[i]:''}`,pace:st.set.pace,exam:st.set.exam,rw:st.set.rw,backup:JSON.stringify(st)};
+}
+function applySet(x){
+  if(!x)return;const rw=Array.isArray(x.rw)?x.rw.slice(0,4).map(v=>String(v||'').slice(0,60)):[],ex=/^\d{4}-\d\d-\d\d$/.test(x.exam)?x.exam:'';
+  sy.lock={pace:Number.isInteger(x.pace)&&x.pace>=1&&x.pace<=60,exam:!!ex,rw:[0,1,2,3].map(i=>!!rw[i])};sy.msg=String(x.msg||'').slice(0,100);
+  if(sy.lock.pace)st.set.pace=x.pace;if(ex)setExam(ex);st.set.rw=st.set.rw.map((v,i)=>rw[i]||v);save();
+}
+const call=async(q,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);try{const r=await fetch(sy.url+q,body?{method:'POST',body,signal:c.signal}:{signal:c.signal}),j=await r.json();if(!j.ok)throw Error(j.error);return j}finally{clearTimeout(t)}};
+let busy=false,more=false;
+async function sync(force){
+  if(!sy.url)return;if(busy){more=true;return}busy=true;const url=sy.url;let ok=false;syncV('送信中…');
+  try{const j=await call('',JSON.stringify({...report(),force:force===true}));if(sy.url!==url)return;applySet(j.set);sy.behind=j.behind||0;if(!sy.behind)sy.at=Date.now();sy.err=0;ok=true}catch{if(sy.url===url)sy.err=1}finally{busy=false;saveSy();syncV();if(view==='home')home();else if(view==='set'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))setV()}
+  if(more){more=false;if(ok)return sync()}return ok;
+}
+async function restore(el){
+  el.disabled=true;try{const j=await call('?a=restore'),o=j.backup&&norm(JSON.parse(j.backup));if(!o)throw 0;st=o;sy.behind=0;save();saveSy();go('home');sync()}catch{syncV('シートから記録を読みこめませんでした。電波のよいところで、もう一度試してください。');$('behindt').textContent='読みこめませんでした。もう一度試してください。'}finally{el.disabled=false}
+}
+function syncV(m){
+  const L=sy.lock||{};$('syoff').hidden=!!sy.url;$('syon').hidden=!sy.url;
+  $('symsg').textContent=m||(!sy.url?'':sy.behind?`シートのほうに多く記録があります(${sy.behind}問)。「今日」の画面で、どちらを使うか選んでください。`:sy.err?'送れませんでした。次に開いたときに、もう一度自動で送ります。':sy.at?`つながっています。最後に送った時刻 ${new Date(sy.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:'');
+  $('pace').disabled=!!(sy.url&&L.pace);$('exam').disabled=!!(sy.url&&L.exam);MS.forEach((_,i)=>{const e=$('rw'+i);if(e)e.disabled=!!(sy.url&&L.rw?.[i])});$('lockn').hidden=!(sy.url&&(L.pace||L.exam||L.rw?.some(Boolean)));
+}
+const twice=(b,t,f)=>{const o=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=o;f()}else{b.dataset.sure=1;b.textContent=t;setTimeout(()=>{delete b.dataset.sure;b.textContent=o},6000)}}};
+$('sygo').onclick=async()=>{const u=$('syurl').value.trim();if(!/^https:\/\/script\.google\.com\/(a\/)?macros\/[\w.\-\/]+\/exec$/.test(u)){syncV('URLがちがうようです。https://script.google.com/ で始まり /exec で終わるものを貼ってください。');return}
+  $('sygo').disabled=true;sy={url:u};const ok=await sync();$('sygo').disabled=false;if(!ok){sy={};saveSy();syncV('つながりませんでした。URLと、デプロイの「アクセスできるユーザー」が「全員」になっているかを確認してください。');return}$('syurl').value='';if(sy.behind)go('home');else setV()};
+$('synow').onclick=()=>sync();$('bget').onclick=()=>restore($('bget'));
+twice($('bforce'),'シートの記録と入れかえる。もう一度押す',()=>sync(true));
+twice($('syget'),'今の記録を消して、シートの記録にもどす。もう一度押す',()=>restore($('syget')));
+twice($('systop'),'本当にやめる。もう一度押す',()=>{sy={};saveSy();setV()});
+addEventListener('online',()=>sync());
 const copy=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch{$('rs').value=t;el.textContent='自動でコピーできませんでした。設定の下の欄に出した文字を、長押しでコピーしてください。'}};
 
 $('nav').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
 $('start').onclick=()=>begin();$('again').onclick=()=>begin(ses?.unit);$('stop').onclick=()=>go('home');
-$('quit').onclick=()=>go('home');
+$('quit').onclick=()=>{go('home');sync()};
 $('subj').onclick=e=>{if(e.target.dataset.s){st.set.subj=e.target.dataset.s;save();home()}};
 $('ulist').onclick=e=>{const b=e.target.closest('.u');if(b)begin(b.dataset.u)};
 $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||ses.g)return;const f=ses.q[ses.i].f,i=+b.dataset.i,off=()=>{for(const x of $('opts').querySelectorAll('button'))x.disabled=true};
@@ -1011,19 +1060,19 @@ $('next').onclick=advance;
 $('share').onclick=()=>{const l=st.log[today()]||[0,0],s=streakOf(st.log,today());copy(`今日の理社:${l[0]}問(正答率${Math.round(l[1]/Math.max(1,l[0])*100)}%)/連続${s.run}日/いま覚えている ${known()}/${cards.length}問/入試まであと${examDay()-cal()}日`,$('share'),'コピーしました。LINEなどにはりつけて送ろう')};
 for(const k of['nai','goal'])$(k).oninput=()=>{st.set[k]=$(k).value;save();need()};
 $('pace').onchange=()=>{st.set.pace=+$('pace').value;save();pacenote()};$('mode').onchange=()=>{st.set.mode=$('mode').value;save()};
-$('exam').onchange=()=>{if(!$('exam').value)return;st.set.exam=$('exam').value;for(const id in st.c){const c=st.c[id];c[3]=nextDue(id,c[0],c[2],examDay())}save()};
+$('exam').onchange=()=>{if($('exam').value){setExam($('exam').value);save()}};
 $('rws').oninput=e=>{if(e.target.dataset.rw){st.set.rw[+e.target.dataset.rw]=e.target.value;save()}};
 $('bk').onclick=()=>copy('RB1.'+btoa(unescape(encodeURIComponent(JSON.stringify(st)))),$('bkmsg'),'コピーしました。LINEのKeepメモなどに貼って保存してください。');
 $('rsb').onclick=()=>{let o;try{o=norm(JSON.parse(decodeURIComponent(escape(atob($('rs').value.trim().replace(/^RB1\./,''))))))}catch{}
   if(!o){$('bkmsg').textContent='読みこめませんでした。文字が全部はりついているか確認してください。';return}
   if($('rsb').dataset.sure!=='1'){$('rsb').dataset.sure='1';$('rsb').textContent=`今の記録を消して、${Object.keys(o.c).length}問ぶんの記録にもどす。もう一度押す`;return}
-  st=o;save();$('rsb').dataset.sure='';$('rsb').textContent='この記録にもどす';$('rs').value='';go('home')};
+  st=o;save();$('rsb').dataset.sure='';$('rsb').textContent='この記録にもどす';$('rs').value='';go('home');sync()};
 addEventListener('keydown',e=>{if(view!=='play'||e.ctrlKey||e.metaKey||e.target.id==='nv')return;const n=+e.key;if(n>=1&&n<=4){(($('grade').children.length&&!$('fb').hidden)?$('grade').children[n-1]:!ses.g&&$('opts').querySelectorAll('button')[n-1])?.click?.()}else if((e.key==='Enter'||e.key===' ')&&!$('show').hidden){e.preventDefault();$('show').click()}});
-addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='home')home()});
+addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='home')home();if(view!=='play'&&Date.now()-(sy.at||0)>6e5)sync()}});
 const ro=new ResizeObserver(()=>{if(view==='plan')curve()});ro.observe($('curve'));
 // 新しい版が出て読みこみ直されても、途中の回と画面を引きつぐ
 const hot=window.claude?.hot,start=d=>{if(d?.view==='play'&&d.ses?.q?.every(x=>C[x.id])){ses={...d.ses,q:d.ses.q.map(x=>({c:C[x.id],again:x.again,n:x.n})),miss:d.ses.miss.filter(i=>C[i]).map(i=>({c:C[i],f:face(C[i])}))};if(d.ses.g){if(d.ses.g===1&&(ses.q[ses.i].n||0)<2)ses.q.splice(Math.min(ses.q.length,ses.i+4),0,{c:ses.q[ses.i].c,again:true,n:(ses.q[ses.i].n||0)+1});else ses.done++;ses.i++}if(ses.i<ses.q.length){go('play');card()}else go('home')}else go(['units','plan','set'].includes(d?.view)?d.view:'home')};
 hot?.snapshot?.(()=>({view,ses:ses&&{i:ses.i,n:ses.n,done:ses.done,ok:ses.ok,left:ses.left,k0:ses.k0,unit:ses.unit,g:ses.g,pick:[],q:ses.q.map(x=>({id:x.c.id,again:x.again,n:x.n})),miss:ses.miss.map(m=>m.c.id)}}));
-go('home');hot?.ready?hot.ready(start):hot?.data&&start(hot.data);
+go('home');hot?.ready?hot.ready(start):hot?.data&&start(hot.data);sync();
 }
 </script></body></html>
