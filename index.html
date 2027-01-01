@@ -33,19 +33,21 @@ main,.in{max-width:680px;margin:0 auto;padding-inline:18px}
 #start{width:100%;min-height:74px;font-size:22px;border-radius:18px;margin-top:20px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .note{background:var(--soft);border-radius:16px;padding:14px 16px}.note{margin-top:16px}.note button:not(.go){background:var(--bg)}.two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#subj button{padding:8px 2px}#en{width:100%;padding-bottom:0}#en b{font-size:23px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1.5px solid var(--line)}.trio div{padding:12px 4px;text-align:center}.trio div+div{border-left:1.5px solid var(--line)}.trio b{display:block;font-size:25px}
 </style>
 <div id="scene">
  <div class="in top"><h1 style="font-size:17px;font-weight:900">理社の橋</h1><p id="left">入試まで <b class="big" id="days"></b></p></div>
  <svg id="bridge" viewBox="0 0 400 176" preserveAspectRatio="xMidYMax slice" role="img" aria-label="覚えた数だけのびる橋"></svg>
- <div class="in count"><span>いま覚えている</span><b class="big" id="known">0</b><span id="total"></span></div>
+ <div class="in count"><span>いま覚えている</span><b class="big" id="known">0</b><span id="total"></span><span id="en">英単語 <b class="big" id="ken"></b> <span id="ten"></span></span></div>
 </div>
 <main class="stack">
  <div id="behind" class="note" hidden><b>シートに続きの記録があります。</b><p id="behindt"></p><div class="two2"><button class="go" id="bget">続きにもどす</button><button id="bforce">この端末の記録を使う</button></div></div>
  <div id="fam" class="note" hidden><span class="sub">家族から</span><p id="famt"></p></div>
  <button class="go" id="start"></button>
  <p class="sub" id="startnote" style="text-align:center"></p>
- <div class="seg" id="subj"><button data-s="all">おまかせ</button><button data-s="r">理科だけ</button><button data-s="s">社会だけ</button></div>
+ <div class="seg" id="subj" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button data-s="all">おまかせ</button><button data-s="r">理科</button><button data-s="s">社会</button><button data-s="e">英単語</button></div>
+ <button id="tosort" hidden>知ってる単語をまとめて外す</button>
  <div><div style="display:flex;justify-content:space-between"><b>今日のぶん</b><span id="todaytxt"></span></div><div class="bar"><i id="todaybar"></i></div></div>
  <div class="trio"><div><b class="big" id="run"></b><span class="sub">連続日数</span></div><div><b class="big" id="pass"></b><span class="sub">休み券</span></div><div><b class="big" id="rate"></b><span class="sub">7日の正答率</span></div></div>
  <p id="reward"></p>
@@ -63,20 +65,24 @@ main,.in{max-width:680px;margin:0 auto;padding-inline:18px}
 #opts .ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}#opts .ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 14%,var(--bg))}#opts button:disabled{cursor:default}
 #opts .picked{background:var(--soft)}#opts .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;margin-right:8px}
 #fb{margin-top:18px;display:grid;gap:12px}#mark{font-size:25px}#ans{font-size:21px;font-weight:900}#ex{background:var(--soft);border-radius:14px;padding:14px 16px}
-#fig{margin:-8px 0 18px}#nf{display:flex;align-items:center;gap:10px}#nv{font-size:24px;font-weight:900;min-height:58px;flex:1}#nu{font-size:18px;font-weight:700}#nb{min-height:58px}#opts .d8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#opts .d8 button{text-align:center;padding:8px 2px}.cand{font-size:27px;font-weight:900;text-align:center;padding:26px 14px;background:var(--soft);border-radius:16px;line-height:1.4}
+#grade button{padding-left:2px;padding-right:2px;white-space:nowrap;font-size:15px}#exs{font-size:18px;margin:4px 0 20px;color:var(--sub)}#ex{white-space:pre-line}#fig{margin:-8px 0 18px}#nf{display:flex;align-items:center;gap:10px}#nv{font-size:24px;font-weight:900;min-height:58px;flex:1}#nu{font-size:18px;font-weight:700}#nb{min-height:58px}#opts .d8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#opts .d8 button{text-align:center;padding:8px 2px}.cand{font-size:27px;font-weight:900;text-align:center;padding:26px 14px;background:var(--soft);border-radius:16px;line-height:1.4}
 .grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.grade button{padding:8px 4px;line-height:1.35;min-height:66px}.grade small{display:block;font-weight:500;font-size:13px}
 </style>
 <main>
  <div class="ptop"><button id="quit">やめる</button><div class="bar"><i id="pbar"></i></div><span id="pn"></span></div>
  <div id="meta" class="sub"><span id="unit"></span><span id="kind"></span></div>
- <p id="q"></p><div id="fig"></div><div id="opts"></div>
- <form id="nf" autocomplete="off"><input id="nv" inputmode="decimal" aria-label="答えの数字" placeholder="数字を入力"><span id="nu"></span><button class="go" id="nb">答える</button></form>
+ <p id="q"></p><p id="exs" lang="en"></p><div id="fig"></div><div id="opts"></div>
+ <form id="nf" autocomplete="off"><input id="nv" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="答えの数字" placeholder="数字を入力"><span id="nu"></span><button class="go" id="nb">答える</button></form>
  <button class="go" id="show" style="width:100%;min-height:60px">答えを見る</button>
- <div id="fb" aria-live="polite"><p class="big" id="mark"></p><p id="ans"></p><p id="ex"></p><p class="sub" id="nx"></p>
+ <div id="fb" aria-live="polite"><p class="big" id="mark"></p><p id="ans"></p><p id="ex"></p><button id="say">発音を聞く</button><p class="sub" id="nx"></p>
   <div class="grade" id="grade"></div>
   <button id="guess">実は勘だった(早めにもう一度出す)</button><button class="go" id="next" style="min-height:60px">次へ</button></div>
 </main>
 </section>
+
+<section id="v-sort" hidden>
+<style>#sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sgrid button{min-height:58px;font-size:18px;padding:8px 6px;border:2px solid var(--line);background:var(--bg);overflow-wrap:anywhere}#sgrid [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
+<main class="stack" style="padding-top:22px"><h2>知ってる単語をタップ</h2><p>1秒で意味が言える単語だけ。迷ったら押さない。外した単語は、約2週間後に1回だけ確認で出ます。</p><div id="sgrid"></div><button class="go" id="snext" style="min-height:60px"></button><button id="squit">ここまでにする</button><p class="sub" id="snote"></p></main></section>
 
 <section id="v-done" hidden><main class="stack" style="padding-top:34px">
  <p class="big" style="font-size:36px" id="dh"></p><p id="dp" style="font-size:18px"></p>
@@ -113,6 +119,10 @@ ul{margin:0;padding-left:1.3em}li+li{margin-top:7px}a{color:inherit}
  <li>4年間ずっと出た社会の分野は、地域調査(地形図)、日本の自然・人口、資源・産業、古代、江戸、明治、消費と経済。</li>
  <li>歴史の並べ替えと、二つの文の正誤を選ぶ形式が定番。2026年はドント式と一票の格差の計算も出た。</li></ul>
 
+ <h2 class="gap">英語:過去問7年分の単語を数えた</h2><p>2020〜2026年の英語の問題・選択肢と聞き取り台本(2026年は台本なし)に出た語を、県の単語集「はば単2,500」の見出し語にそろえて集計しました。数字は、7年のうち何年で出たか。</p>
+ <div class="fig" id="f3" style="margin-top:12px"></div>
+ <ul style="margin-top:14px"><li>出た年が多い単語から順に出題。people や school のような、だれでも知っている語は外した。</li><li>大問5は、英語1語をつづりどおりに書く問題と、動詞の形を変える問題が毎年出る。だから「つづりを書く」「不規則動詞」も入れた。</li><li>文字認識で数えたので、年数に1年ほどのずれはありうる。</li></ul>
+
  <h2 class="gap">忘れる直前に、もう一度</h2><p>何もしないと記憶は下がります。思い出すたびに下がり方がゆるやかになり、間隔をのばせます。</p>
  <svg id="curve" role="img" aria-label="復習するたびに忘れにくくなる曲線"></svg>
  <ul><li>まちがえた問題は、その回のうちにもう一度出し、次は翌日。</li><li>正解した問題は、思い出せる確率が約90%に下がるころに出す。</li><li>用語は選択肢を見せずに思い出す。計算は数字を入力する。消去法で当てた正解を「覚えた」と数えないため。</li><li>試験の10日前からは、覚えた問題を最後に1回ずつ確認する。</li></ul>
@@ -120,6 +130,7 @@ ul{margin:0;padding-left:1.3em}li+li{margin-top:7px}a{color:inherit}
  <h2 class="gap">このアプリだけでは足りないもの</h2><p>図の問題では、1枚の図から読み取る基本を練習できます。長い問題文と複数の資料を組み合わせる力、時間配分は、本物の過去問で練習が必要です。1月下旬から、兵庫県の過去問を週1回、50分を計って解くのがおすすめ。</p>
  <h2 class="gap">もとにした資料</h2><ul class="sub">
  <li><a href="https://www.hyogo-c.ed.jp/~koko-bo/02nyuushi/r4senbatu/R4gakuryokukensasyousai.pdf">兵庫県教育委員会 令和4年度 小問別得点率</a>、<a href="https://www.hyogo-c.ed.jp/~koko-bo/R2senbatu/R2gakuryokukensasyousai.pdf">令和2年度</a></li>
+ <li>兵庫県教育委員会「兵庫版中学生のための英単語集(第2版)」(見出し語の範囲)、<a href="https://www.syogakusya.co.jp/V01_VIEW/nyuushi/kouritsu_nyuushi.html">晶学社 公立高校入試問題</a>(英語の集計)</li>
  <li>新学社 出題傾向 <a href="https://www.sing.co.jp/assets/pdf/exam/hyogo04.pdf">理科</a>・<a href="https://www.sing.co.jp/assets/pdf/exam/hyogo02.pdf">社会</a>(2023〜2026年)</li>
  <li>リセマム 2026年の講評 <a href="https://resemom.jp/article/2026/03/13/85469.html">理科</a>・<a href="https://resemom.jp/article/2026/03/13/85470.html">社会</a></li>
  <li><a href="https://shindaiken.jp/hyogo-exam-5subjects/">大問の配点</a>、<a href="https://hyogoibuki.com/webschool/hyogo-score/">偏差値帯ごとの目標点</a></li></ul>
@@ -129,7 +140,9 @@ ul{margin:0;padding-left:1.3em}li+li{margin-top:7px}a{color:inherit}
 <section id="v-set" hidden><main class="stack" style="padding-top:22px">
  <h2>ごほうび</h2><p class="sub">「いま覚えている」がこの数に届いたらもらえるもの。家族と一緒に決めよう。</p><div id="rws" class="stack"></div>
  <h2 class="gap">進め方</h2><p class="sub" id="lockn" hidden>うすくなっている項目は、家族のシートで決めています。</p>
- <label>1日の新しい問題<select id="pace"><option value="8">ゆっくり(8問)</option><option value="12">ふつう(12問)</option><option value="20">全力(20問)</option></select></label><p class="sub" id="pacenote"></p>
+ <label>理科・社会の1日の新しい問題<select id="pace"><option value="8">ゆっくり(8問)</option><option value="12">ふつう(12問)</option><option value="20">全力(20問)</option></select></label><p class="sub" id="pacenote"></p>
+ <label>英語の1日の新しい問題<select id="paceE"><option value="0">今はやらない</option><option value="5">ゆっくり(5問)</option><option value="10">ふつう(10問)</option><option value="15">多め(15問)</option><option value="20">全力(20問)</option></select></label><p class="sub" id="paceEnote"></p>
+ <label>英語の発音<select id="voice"><option value="0">ボタンを押したときだけ</option><option value="1">答えを見たら自動で流す</option></select></label>
  <label>用語の問題の答え方<select id="mode"><option value="self">選択肢なし+ときどき抜き打ち(おすすめ)</option><option value="one">候補を1つずつ判定</option><option value="four">4択</option></select></label><p class="sub">選択肢なしは、答えを見てから自分で判定します。4回に1回ほど、候補が1つずつ出る抜き打ちに変わります。</p>
  <label>入試の日<input type="date" id="exam"></label>
  <h2 class="gap">家族のシートとつなぐ</h2><p class="sub">つなぐと、解いた日・問題数・正答率・時間・まちがえた問題が、家族のGoogleスプレッドシートに送られます。記録のバックアップも自動でとられます。</p>
@@ -684,12 +697,12 @@ const F=19/81, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 // t日後に思い出せる確率。S=記憶の安定度(確率が90%に下がるまでの日数)
 const recallP=(t,S)=>(1+F*Math.max(0,t)/S)**-.5;
 const D0=g=>clamp(W[4]-Math.exp(W[5]*(g-1))+1,1,10);
-// g: 1=まちがい 2=あいまい・勘 3=正解
+// g: 1=まちがい 2=あいまい・勘 3=正解 4=楽勝
 function nextMemory(c,g,day){
   if(!c)return{S:W[g-1],D:D0(g)};
   let{S,D}=c;const R=recallP(day-c.last,S);
   if(g===1)S=Math.min(S,W[11]*D**-W[12]*((S+1)**W[13]-1)*Math.exp(W[14]*(1-R)));
-  else S=S*(1+Math.exp(W[8])*(11-D)*S**-W[9]*(Math.exp(W[10]*(1-R))-1)*(g===2?W[15]:1));
+  else S=S*(1+Math.exp(W[8])*(11-D)*S**-W[9]*(Math.exp(W[10]*(1-R))-1)*(g===2?W[15]:g===4?W[16]:1));
   D=clamp(W[7]*D0(4)+(1-W[7])*(D-W[6]*(g-3)*(10-D)/9),1,10);
   return{S:clamp(S,.1,3650),D};
 }
@@ -849,14 +862,813 @@ const FIG={
 // 普通の問題と同じ形のカードにする。IDは「単元-順番」なので、追加は各単元の末尾に
 function figCards(){const units=[],cards=[];for(const[id,u]of Object.entries(FIG)){units.push({id,name:u.name,n:u.c.length,s:u.s});u.c.forEach(([rank,gen],i)=>cards.push({id:id+'-'+(i+1),u:id,rank,type:'F',gen}))}return{units,cards}}
 
+</script><script>
+// 英単語: 語|意味|例文|訳  (ランクと出題年数は build-eigo で過去問の集計から付ける)
+// 意味と例文は自作。見出し語は「はば単2,500」にあるものだけ。
+const EITANGO = String.raw`
+experience|経験(する)、体験|It was a good experience for me.|それは私にとってよい経験でした。
+important|重要な、大切な|It is important to sleep well.|よく眠ることは大切です。
+useful|役に立つ|This book is useful for travelers.|この本は旅行者の役に立ちます。
+notice|気づく|I didn't notice the sign.|私はその看板に気づきませんでした。
+example|例|Show me another example.|別の例を見せてください。
+idea|考え、アイデア|That sounds like a good idea.|それはよい考えのようですね。
+point|点、要点|She explained three points.|彼女は3つの点を説明しました。
+should|〜するべきだ、〜したほうがいい|You should go home early.|あなたは早く家に帰るべきです。
+because|なぜなら〜だから|I was late because it snowed.|雪が降ったので遅れました。
+also|〜もまた、さらに|He can also speak French.|彼はフランス語も話せます。
+other|ほかの、別の|Do you have any other questions?|ほかに質問はありますか。
+need|〜を必要とする、必要|Plants need light and water.|植物は光と水を必要とします。
+learn|学ぶ、知る|We learn many things from books.|私たちは本から多くのことを学びます。
+let|〜させる、〜するのを許す|Let me tell you my plan.|私の計画を話させてください。
+as|〜として、〜なので、〜するとき|She works as a nurse.|彼女は看護師として働いています。
+product|製品、生産物|This product was made in Hyogo.|この製品は兵庫で作られました。
+information|情報|We need more information.|私たちはもっと情報が必要です。
+become|〜になる|He wants to become a teacher.|彼は先生になりたがっています。
+understand|理解する|I can't understand this sentence.|私はこの文が理解できません。
+foreign|外国の|She has many foreign friends.|彼女には外国の友達がたくさんいます。
+collect|集める|My brother collects old stamps.|兄は古い切手を集めています。
+own|自分自身の|I want my own room.|私は自分の部屋がほしいです。
+change|変える、変わる、変化|The plan will change tomorrow.|計画は明日変わるでしょう。
+special|特別な|Today is a special day.|今日は特別な日です。
+however|しかしながら|I ran fast. However, I lost.|私は速く走りました。しかし、負けました。
+chance|機会、チャンス|Don't miss this chance.|この機会を逃さないで。
+spread|広がる、広げる|The news spread quickly.|その知らせはすぐに広まりました。
+helpful|役に立つ、助けになる|Your advice was very helpful.|あなたの助言はとても役に立ちました。
+share|共有する、分け合う|Let's share the work.|仕事を分担しましょう。
+area|地域、場所|There are few shops in this area.|この地域には店がほとんどありません。
+send|送る|I will send you a photo.|あなたに写真を送ります。
+keep|保つ、〜し続ける、取っておく|Keep your room clean.|部屋をきれいにしておきなさい。
+skill|技術、技能|He has great cooking skills.|彼はすばらしい料理の腕をもっています。
+improve|よりよくする、上達させる|I want to improve my English.|私は英語を上達させたいです。
+each|それぞれの|Each student has a tablet.|それぞれの生徒がタブレットを持っています。
+another|もう1つの、別の|Would you like another cup of tea?|お茶をもう1杯いかがですか。
+company|会社|My aunt works for a big company.|おばは大きな会社で働いています。
+such|そのような、このような|I have never seen such a big fish.|そんなに大きな魚は見たことがありません。
+popular|人気のある|This song is popular among children.|この歌は子どもたちに人気です。
+daily|毎日の、日常の|Walking is part of my daily life.|歩くことは私の日常生活の一部です。
+introduce|紹介する|Let me introduce my friend.|友達を紹介させてください。
+decide|決める、決心する|We decided to take the bus.|私たちはバスに乗ることに決めました。
+believe|信じる|I believe his story.|私は彼の話を信じます。
+mean|意味する|What does this word mean?|この語はどういう意味ですか。
+bring|持ってくる、連れてくる|Please bring your lunch tomorrow.|明日は昼食を持ってきてください。
+advice|助言、アドバイス|Thank you for your advice.|助言をありがとう。
+easily|簡単に|You can find the shop easily.|その店は簡単に見つかります。
+pay|支払う、(注意を)払う|I paid ten dollars for it.|それに10ドル払いました。
+add|加える|Please add some salt.|塩を少し加えてください。
+enough|十分な|We don't have enough time.|私たちには十分な時間がありません。
+key|かぎ、手がかり|Practice is the key to success.|練習が成功のかぎです。
+remember|覚えている、思い出す|I still remember that day.|私は今でもその日を覚えています。
+win|勝つ、(賞を)とる|We want to win the next game.|私たちは次の試合に勝ちたいです。
+last|この前の、最後の、続く|I visited Nara last month.|先月、奈良を訪れました。
+weekend|週末|What will you do this weekend?|今週末は何をしますか。
+machine|機械|This machine makes ice.|この機械は氷を作ります。
+young|若い|Many young people like this place.|多くの若い人がこの場所を好みます。
+activity|活動|I enjoy club activities.|私は部活動を楽しんでいます。
+sound|〜に聞こえる、音|That sounds fun.|それは楽しそうですね。
+grow|育てる、成長する|My father grows tomatoes.|父はトマトを育てています。
+problem|問題|We have to solve this problem.|私たちはこの問題を解決しなければなりません。
+quickly|速く、すばやく|He answered very quickly.|彼はとてもすばやく答えました。
+interested|興味がある|I am interested in space.|私は宇宙に興味があります。
+able|〜できる(be able to)|She is able to swim well.|彼女は上手に泳ぐことができます。
+invent|発明する|Who invented this machine?|だれがこの機械を発明しましたか。
+attract|引きつける|The event attracts many people.|その行事は多くの人を引きつけます。
+during|〜の間に|I read books during the vacation.|休暇の間に本を読みました。
+opinion|意見|What is your opinion?|あなたの意見は何ですか。
+create|創り出す|They created a new game.|彼らは新しいゲームを創り出しました。
+society|社会|We want to make a better society.|私たちはよりよい社会をつくりたいです。
+support|支える、支援(する)|My family always supports me.|家族はいつも私を支えてくれます。
+unique|独特の、ほかにない|Each town has a unique history.|どの町にも独自の歴史があります。
+history|歴史|I like Japanese history.|私は日本の歴史が好きです。
+protect|守る、保護する|We must protect the forest.|私たちは森を守らなければなりません。
+choose|選ぶ|You can choose your favorite color.|好きな色を選べます。
+without|〜なしで|We can't live without water.|私たちは水なしでは生きられません。
+carefully|注意深く|Listen to me carefully.|私の言うことを注意深く聞きなさい。
+view|眺め、見方|The view from the hill is great.|丘からの眺めはすばらしいです。
+enter|入る|Please knock before you enter.|入る前にノックしてください。
+confident|自信がある|She looked confident on the stage.|彼女は舞台の上で自信がありそうでした。
+result|結果|The result of the test was good.|テストの結果はよかったです。
+communicate|意思を伝え合う|They communicate by e-mail.|彼らはメールで連絡を取り合います。
+culture|文化|Food is part of our culture.|食べ物は私たちの文化の一部です。
+respect|尊敬する、尊重する|We should respect each other.|私たちはたがいに尊重し合うべきです。
+borrow|借りる|Can I borrow your pen?|ペンを借りてもいいですか。
+fresh|新鮮な|We bought fresh fish.|私たちは新鮮な魚を買いました。
+solve|解決する、解く|How did you solve it?|どうやってそれを解決したのですか。
+foreigner|外国人|Many foreigners visit this temple.|多くの外国人がこの寺を訪れます。
+explain|説明する|Can you explain the rule?|そのルールを説明してくれますか。
+care|世話、注意、気にかける|The dog needs special care.|その犬には特別な世話が必要です。
+true|本当の|Is the story true?|その話は本当ですか。
+belong|所属する(belong to)|I belong to the art club.|私は美術部に所属しています。
+increase|増える、増やす|The number of visitors increased.|訪問者の数が増えました。
+even|〜でさえ|Even children can use it.|子どもでさえそれを使えます。
+situation|状況|She explained the situation.|彼女は状況を説明しました。
+common|ふつうの、よくある|This is a common mistake.|これはよくある間違いです。
+forward|前へ|Please step forward.|前へ進んでください。
+message|伝言、メッセージ|I left a message for him.|私は彼に伝言を残しました。
+break|壊す、休憩|Let's take a short break.|少し休憩しましょう。
+excellent|とても優れた|Your English is excellent.|あなたの英語はすばらしいです。
+local|地元の|We eat local vegetables at school.|私たちは学校で地元の野菜を食べます。
+visitor|訪問者、観光客|The museum has many visitors.|その博物館には多くの来館者がいます。
+traditional|伝統的な|They wore traditional clothes.|彼らは伝統的な服を着ていました。
+disaster|災害|We should prepare for disasters.|私たちは災害に備えるべきです。
+sell|売る|That shop sells old books.|あの店は古本を売っています。
+center|中心、センター|There is a park in the center of the city.|市の中心に公園があります。
+emergency|緊急事態|Use this door in an emergency.|緊急時はこのドアを使いなさい。
+rule|規則、ルール|Every school has rules.|どの学校にも規則があります。
+design|設計(する)、デザイン|She designed this bag.|彼女がこのかばんをデザインしました。
+earthquake|地震|We had a big earthquake last night.|昨夜大きな地震がありました。
+dangerous|危険な|It is dangerous to swim here.|ここで泳ぐのは危険です。
+move|動く、引っ越す、感動させる|Her speech moved me.|彼女のスピーチは私を感動させました。
+hold|開催する、持つ|We hold a festival in May.|私たちは5月に祭りを開きます。
+presentation|発表、プレゼンテーション|I'm nervous about my presentation.|発表のことで緊張しています。
+effort|努力|Your effort was not wasted.|あなたの努力はむだではありませんでした。
+latest|最新の|This is the latest model.|これは最新の型です。
+recipe|調理法、レシピ|This is my grandmother's recipe.|これは祖母のレシピです。
+through|〜を通して、〜を通り抜けて|I learned a lot through this trip.|この旅を通して多くを学びました。
+language|言語、言葉|He speaks three languages.|彼は3つの言語を話します。
+safety|安全|Wear this for your safety.|安全のためにこれを身につけなさい。
+prepare|準備する|I have to prepare for the test.|テストの準備をしなければなりません。
+age|年齢|We are the same age.|私たちは同じ年齢です。
+begin|始める、始まる|The movie begins at seven.|映画は7時に始まります。
+between|(2つの)間に|The bank is between two shops.|銀行は2つの店の間にあります。
+though|〜だけれども|Though it was cold, we swam.|寒かったけれど、私たちは泳ぎました。
+connect|つなぐ、結びつける|The bridge connects two islands.|その橋は2つの島をつないでいます。
+overseas|海外へ、海外で|My cousin lives overseas.|いとこは海外に住んでいます。
+miss|逃す、乗り遅れる、〜がいなくて寂しい|I missed the last train.|私は終電に乗り遅れました。
+space|空間、場所、宇宙|There is no space for a desk.|机を置く場所がありません。
+worry|心配する|Don't worry about it.|それは心配しないで。
+among|(3つ以上の)〜の間で|The game is popular among students.|そのゲームは生徒の間で人気です。
+touch|さわる|Don't touch the paintings.|絵にさわらないでください。
+attention|注意、注目|The teacher got our attention.|先生は私たちの注意を引きました。
+necessary|必要な|It is necessary to drink water.|水を飲むことが必要です。
+instead|その代わりに|I had no rice, so I ate bread instead.|ご飯がなかったので、代わりにパンを食べました。
+since|〜以来、〜から|I have lived here since 2020.|2020年からここに住んでいます。
+gather|集まる、集める|People gathered in the park.|人々は公園に集まりました。
+feeling|感情、気持ち|I understand your feelings.|あなたの気持ちはわかります。
+purpose|目的|What is the purpose of your trip?|旅行の目的は何ですか。
+graduate|卒業する|She graduated from college last year.|彼女は昨年大学を卒業しました。
+part|部分、役割|This is the best part of the story.|ここが物語のいちばんよい部分です。
+continue|続ける、続く|He continued his research.|彼は研究を続けました。
+community|地域社会|Our community has a small library.|私たちの地域には小さな図書館があります。
+handmade|手作りの|She gave me a handmade card.|彼女は手作りのカードをくれました。
+both|両方(の)|I like both dogs and cats.|私は犬も猫も両方好きです。
+importance|重要性|He knows the importance of sleep.|彼は睡眠の大切さを知っています。
+real|本当の、本物の|Is this a real flower?|これは本物の花ですか。
+most|最も、ほとんどの|Most students walk to school.|ほとんどの生徒は歩いて通学します。
+nervous|緊張して|I was nervous before the speech.|スピーチの前、私は緊張していました。
+period|期間、時代、(授業の)時限|We have math in the second period.|2時間目は数学です。
+challenge|挑戦(する)、課題|It was a big challenge for us.|それは私たちにとって大きな挑戦でした。
+secret|秘密|Can you keep a secret?|秘密を守れますか。
+successful|成功した|The school festival was successful.|文化祭は成功しました。
+effect|影響、効果|Music has a good effect on us.|音楽は私たちによい影響を与えます。
+familiar|よく知っている、なじみのある|This song is familiar to me.|この歌は私にはなじみがあります。
+judge|判断する|Don't judge people too quickly.|人をすぐに判断してはいけません。
+discover|発見する|They discovered an old letter.|彼らは古い手紙を発見しました。
+someday|いつか|I want to visit Spain someday.|いつかスペインを訪れたいです。
+forget|忘れる|Don't forget your umbrella.|傘を忘れないで。
+success|成功|The party was a great success.|パーティーは大成功でした。
+invite|招待する|We invited our teacher to lunch.|私たちは先生を昼食に招待しました。
+remind|思い出させる(remind A of B)|This photo reminds me of my school.|この写真は学校を思い出させます。
+convenient|便利な|This bag is light and convenient.|このかばんは軽くて便利です。
+government|政府、行政|The government made a new plan.|政府は新しい計画を作りました。
+image|印象、画像、イメージ|The image on the screen is clear.|画面の画像ははっきりしています。
+total|合計|The total is fifty dollars.|合計は50ドルです。
+influence|影響(を与える)|His words influenced many people.|彼の言葉は多くの人に影響を与えました。
+low|低い|The price is very low.|値段はとても低いです。
+building|建物|That building is a hospital.|あの建物は病院です。
+member|一員、メンバー|She is a member of our team.|彼女は私たちのチームの一員です。
+ourselves|私たち自身|We made dinner by ourselves.|私たちは自分たちで夕食を作りました。
+customer|客|The shop has many customers.|その店には客がたくさんいます。
+factory|工場|They make cars in this factory.|この工場では車を作っています。
+technology|科学技術|New technology helps doctors.|新しい技術は医者の助けになります。
+floor|床、階|My room is on the third floor.|私の部屋は3階にあります。
+interview|面接(する)、インタビュー(する)|I interviewed an old farmer.|私は年配の農家の人にインタビューしました。
+program|計画、プログラム、番組|I joined an exchange program.|私は交流プログラムに参加しました。
+worker|働く人、労働者|The workers start early.|働く人たちは早く始めます。
+service|サービス、事業|The bus service stops at ten.|バスの運行は10時に終わります。
+university|大学|He studies art at a university.|彼は大学で美術を勉強しています。
+abroad|外国へ、外国で|I want to study abroad.|私は留学したいです。
+realize|気づく、実感する|I realized my mistake.|私は自分の間違いに気づきました。
+original|元の、独自の|This is an original design.|これは独自のデザインです。
+screen|画面|Look at the screen.|画面を見なさい。
+data|資料、データ|We collected data for the report.|私たちはレポートのためにデータを集めました。
+research|研究(する)、調査(する)|She did research on birds.|彼女は鳥の研究をしました。
+chemical|化学物質、化学の|This farm uses no chemicals.|この農場は化学薬品を使いません。
+express|表現する|It is hard to express my feelings.|自分の気持ちを表すのは難しいです。
+wish|願う、願い|I wish I could fly.|飛べたらいいのに。
+various|さまざまな|We sell various kinds of bread.|私たちはさまざまな種類のパンを売っています。
+decrease|減る、減らす|The number of children is decreasing.|子どもの数が減っています。
+decorate|飾る|Let's decorate the classroom.|教室を飾りましょう。
+wear|身につけている|He is wearing a blue shirt.|彼は青いシャツを着ています。
+dry|乾かす、乾いた|My hair is still dry.|私の髪はまだ乾いています。
+carry|運ぶ、持ち歩く|Can you carry this box?|この箱を運んでくれますか。
+arrive|到着する|The train arrived at noon.|電車は正午に着きました。
+receive|受け取る|I received a letter from her.|私は彼女から手紙を受け取りました。
+system|仕組み、システム|The school has a new system.|学校には新しい仕組みがあります。
+schedule|予定(表)|Check the bus schedule.|バスの時刻表を確かめなさい。
+sightseeing|観光|They went sightseeing in Kobe.|彼らは神戸へ観光に行きました。
+price|値段、価格|The price of eggs went up.|卵の値段が上がりました。
+exchange|交換(する)、交流|We exchanged phone numbers.|私たちは電話番号を交換しました。
+perfect|完璧な|Nobody is perfect.|完璧な人はいません。
+worried|心配して|She is worried about her son.|彼女は息子のことを心配しています。
+still|まだ、それでも|It is still raining.|まだ雨が降っています。
+focus|集中する(focus on)|Focus on your work.|自分の仕事に集中しなさい。
+mission|使命、任務|Our mission is to help animals.|私たちの使命は動物を助けることです。
+agree|賛成する|I agree with your idea.|あなたの考えに賛成です。
+consider|よく考える|Please consider my plan.|私の計画をよく考えてください。
+repair|修理する|He can repair bikes.|彼は自転車を修理できます。
+save|救う、節約する、ためる|We can save energy at home.|家でエネルギーを節約できます。
+goal|目標|My goal is to speak English well.|私の目標は英語を上手に話すことです。
+imagine|想像する|Imagine a world without cars.|車のない世界を想像してごらん。
+mistake|間違い|Everyone makes mistakes.|だれでも間違いをします。
+elderly|年配の|Give your seat to elderly people.|年配の人に席をゆずりなさい。
+offer|提供する、申し出る|They offer free lessons.|彼らは無料のレッスンを提供しています。
+environment|環境|Plastic is bad for the environment.|プラスチックは環境に悪いです。
+style|様式、型|I like this style of music.|私はこの様式の音楽が好きです。
+career|職業、経歴|She started her career as a cook.|彼女は料理人として仕事を始めました。
+accept|受け入れる|He accepted my advice.|彼は私の助言を受け入れました。
+owner|持ち主|Who is the owner of this dog?|この犬の飼い主はだれですか。
+convenience|便利さ|They sell tickets for your convenience.|便利なように切符を売っています。
+guide|案内する(人)|A guide showed us the castle.|案内人が城を見せてくれました。
+follow|ついていく、従う|Please follow the signs.|標識に従ってください。
+natural|自然の|The area has great natural beauty.|その地域にはすばらしい自然の美しさがあります。
+field|野原、畑、分野|Cows are eating in the field.|牛が野原で草を食べています。
+prize|賞|She won first prize.|彼女は1等賞をとりました。
+exactly|正確に、まさにその通り|That is exactly what I need.|それはまさに私に必要なものです。
+exercise|運動、練習問題|Exercise is good for you.|運動は体によいです。
+sense|感覚|He has a sense of humor.|彼にはユーモアのセンスがあります。
+embarrassed|恥ずかしい、気まずい|I felt embarrassed in front of them.|彼らの前で恥ずかしく感じました。
+responsible|責任がある|You are responsible for this job.|あなたにはこの仕事の責任があります。
+professional|専門の、プロの|She is a professional dancer.|彼女はプロのダンサーです。
+shy|恥ずかしがりの、内気な|The boy is shy but kind.|その少年は内気ですが親切です。
+quiet|静かな|Be quiet in the library.|図書館では静かにしなさい。
+several|いくつかの|I have read it several times.|私はそれを何度か読みました。
+goods|商品|The store sells sports goods.|その店はスポーツ用品を売っています。
+strange|奇妙な|I heard a strange sound.|奇妙な音が聞こえました。
+merit|長所、よい点|Each plan has its merits.|どの計画にもそれぞれ長所があります。
+past|過去(の)|We can learn from the past.|私たちは過去から学べます。
+pass|手渡す、過ぎる、合格する|Could you pass me the salt?|塩を取ってくれますか。
+developing|発展途上の|He works in a developing country.|彼は発展途上国で働いています。
+develop|発達させる、開発する|They developed a new medicine.|彼らは新しい薬を開発しました。
+fact|事実|That is an interesting fact.|それはおもしろい事実です。
+effective|効果的な|This is an effective way to study.|これは効果的な勉強法です。
+immediately|すぐに|Call the police immediately.|すぐに警察に電話しなさい。
+achieve|達成する|She achieved her dream.|彼女は夢を実現しました。
+observe|観察する|We observed the stars last night.|昨夜、星を観察しました。
+especially|特に|I like sports, especially tennis.|私はスポーツ、特にテニスが好きです。
+detail|詳細、細かい点|Tell me the details later.|詳しいことはあとで教えてください。
+expensive|(値段が)高い|This watch is too expensive.|この腕時計は高すぎます。
+behind|〜の後ろに|The cat is behind the sofa.|猫はソファーの後ろにいます。
+discuss|話し合う|We discussed our trip.|私たちは旅行について話し合いました。
+origin|起源、始まり|What is the origin of this word?|この言葉の起源は何ですか。
+clearly|はっきりと|Please speak more clearly.|もっとはっきり話してください。
+refuse|断る、拒否する|He refused our help.|彼は私たちの助けを断りました。
+treasure|宝物|This ring is my treasure.|この指輪は私の宝物です。
+attractive|魅力的な|The town is small but attractive.|その町は小さいけれど魅力的です。
+hurry|急ぐ|Hurry up, or you'll be late.|急がないと遅れますよ。
+against|〜に反対して、〜に対して|I am against this plan.|私はこの計画に反対です。
+below|〜の下に|Write your name below the line.|線の下に名前を書きなさい。
+confused|混乱した|I was confused by the map.|私はその地図で混乱しました。
+audience|観客、聴衆|The audience stood up and clapped.|観客は立ち上がって拍手しました。
+reason|理由|Tell me the reason.|理由を教えてください。
+finally|ついに、最後に|Finally, we found the key.|ついに私たちはかぎを見つけました。
+crowded|混雑した|The train was very crowded.|電車はとても混んでいました。
+surprised|驚いた|We were surprised at the news.|私たちはその知らせに驚きました。
+cause|引き起こす、原因|What caused the accident?|何がその事故を引き起こしたのですか。
+amazing|驚くほどすばらしい|The fireworks were amazing.|花火はすばらしかったです。
+fit|(大きさが)合う|These shoes don't fit me.|この靴は私に合いません。
+safe|安全な|Is this water safe to drink?|この水は飲んでも安全ですか。
+character|登場人物、性格|I like the main character.|私は主人公が好きです。
+meal|食事|We had a nice meal together.|一緒においしい食事をしました。
+sign|看板、標識、記号|Can you read that sign?|あの看板が読めますか。
+farming|農業|Farming is hard work.|農業は大変な仕事です。
+agriculture|農業|Agriculture is important to this town.|この町にとって農業は重要です。
+neighbor|近所の人|Our neighbors are very kind.|近所の人たちはとても親切です。
+positive|前向きな、積極的な|Try to be positive.|前向きでいるようにしなさい。
+rescue|救助する|They rescued a boy from the river.|彼らは川から少年を救助しました。
+step|段階、一歩|This is the first step.|これが最初の一歩です。
+article|記事|I read an article about bees.|ハチについての記事を読みました。
+produce|生産する|This area produces good rice.|この地域はよい米を生産します。
+project|計画、企画|Our science project was fun.|理科の課題研究は楽しかったです。
+ability|能力|He has the ability to lead a team.|彼にはチームを率いる能力があります。
+record|記録(する)、録音する|She recorded the bird's voice.|彼女は鳥の声を録音しました。
+voice|声|He has a beautiful voice.|彼は美しい声をしています。
+wave|波、手を振る|The waves are high today.|今日は波が高いです。
+perform|演じる、演奏する|They performed on a small stage.|彼らは小さな舞台で演じました。
+performance|演技、演奏|Her performance was wonderful.|彼女の演技はすばらしかったです。
+electronic|電子の|I use an electronic dictionary.|私は電子辞書を使います。
+device|装置、機器|This device checks your health.|この装置は健康状態を調べます。
+tradition|伝統|This festival is an old tradition.|この祭りは古い伝統です。
+seem|〜のように見える|You seem tired today.|今日は疲れているように見えます。
+manager|経営者、責任者|The manager opened the shop.|店長が店を開けました。
+review|復習する、見直す|Review your notes every day.|毎日ノートを見直しなさい。
+process|過程|The process is as important as the result.|過程は結果と同じくらい大切です。
+education|教育|Education can change lives.|教育は人生を変えられます。
+movement|動き、運動|The dancer's movements were smooth.|そのダンサーの動きはなめらかでした。
+taste|〜な味がする、味|This soup tastes good.|このスープはおいしいです。
+everywhere|いたるところで|There were flowers everywhere.|いたるところに花がありました。
+medical|医学の、医療の|He wants to go to medical school.|彼は医学部に行きたがっています。
+suffer|苦しむ(suffer from)|Many people suffered from the storm.|多くの人がその嵐に苦しみました。
+instrument|楽器、道具|Can you play any instruments?|何か楽器を演奏できますか。
+late|遅い、遅れた|Sorry, I'm late.|遅れてごめんなさい。
+act|行動する、演じる|Think before you act.|行動する前に考えなさい。
+phrase|言い回し、句|Learn this useful phrase.|この役に立つ言い回しを覚えなさい。
+pain|痛み|I have a pain in my leg.|脚に痛みがあります。
+trouble|困難、面倒|We had some trouble on the way.|途中で少し困ったことがありました。
+provide|提供する|The hotel provides breakfast.|そのホテルは朝食を提供します。
+resident|住民|The residents cleaned the park.|住民が公園を掃除しました。
+aloud|声に出して|Read the sentence aloud.|その文を声に出して読みなさい。
+recently|最近|I have been busy recently.|最近ずっと忙しいです。
+western|西洋の、西の|I like western food.|私は洋食が好きです。
+serve|(食事を)出す|They serve hot soup here.|ここでは温かいスープを出します。
+exit|出口|Where is the exit?|出口はどこですか。
+staff|職員、スタッフ|The staff were very helpful.|職員の人たちはとても親切でした。
+patient|患者、がまん強い|The doctor saw ten patients.|医者は10人の患者をみました。
+few|少しの、ほとんどない|Only a few people came.|数人しか来ませんでした。
+while|〜する間に|I listened to music while I cooked.|料理をしている間、音楽を聞きました。
+order|注文(する)、順番|Are you ready to order?|ご注文はお決まりですか。
+reduce|減らす|We must reduce waste.|私たちはごみを減らさなければなりません。
+waste|むだ(にする)、ごみ|Don't waste water.|水をむだにしないで。
+suggest|提案する|She suggested a new idea.|彼女は新しい考えを提案しました。
+variety|多様さ、種類|The shop has a variety of hats.|その店にはさまざまな帽子があります。
+business|商売、仕事|He started a small business.|彼は小さな商売を始めました。
+suddenly|突然|Suddenly, the lights went out.|突然、明かりが消えました。
+departure|出発|We checked the departure time.|私たちは出発時刻を確かめました。
+announce|発表する、知らせる|They announced the winner.|彼らは勝者を発表しました。
+content|内容|I liked the content of the book.|私はその本の内容が気に入りました。
+apply|当てはめる、応用する|You can apply this rule here.|この規則はここに当てはめられます。
+explanation|説明|His explanation was easy to follow.|彼の説明はわかりやすかったです。
+social|社会の、社会的な|Social problems are on the news.|社会問題がニュースに出ています。
+ready|用意ができて|Are you ready for school?|学校の用意はできましたか。
+polite|礼儀正しい|The clerk was very polite.|店員はとても礼儀正しかったです。
+succeed|成功する|He will succeed next time.|彼は次は成功するでしょう。
+within|〜以内に|Finish it within an hour.|1時間以内に終えなさい。
+request|頼み、要望(する)|They listened to my request.|彼らは私の要望を聞いてくれました。
+recommend|勧める|I recommend this restaurant.|このレストランがお勧めです。
+lead|導く、案内する|She led us to the gate.|彼女は私たちを門まで案内しました。
+quality|質、品質|The quality of this bag is good.|このかばんの品質はよいです。
+proud|誇りに思って|I am proud of my brother.|私は弟を誇りに思います。
+industry|産業、工業|Tourism is a big industry here.|ここでは観光が大きな産業です。
+encourage|励ます|My coach encouraged me.|コーチが私を励ましてくれました。
+action|行動|We need action now.|今、行動が必要です。
+approach|近づく|A storm is approaching.|嵐が近づいています。
+progress|進歩|You made great progress.|あなたは大きく進歩しました。
+human|人間(の)|Humans need sleep.|人間には睡眠が必要です。
+although|〜だけれども|Although he is young, he is wise.|若いけれど、彼は賢いです。
+engineer|技術者|My sister is an engineer.|姉は技術者です。
+moreover|さらに、そのうえ|It was cheap. Moreover, it was new.|それは安かった。そのうえ新しかった。
+shout|叫ぶ|Don't shout in the train.|電車の中で叫んではいけません。
+feature|特徴|What is the main feature of this car?|この車のいちばんの特徴は何ですか。
+recover|回復する|She recovered from her cold.|彼女はかぜから回復しました。
+medicine|薬|Take this medicine after meals.|食後にこの薬を飲みなさい。
+facility|施設、設備|The town has a new sports facility.|町には新しいスポーツ施設があります。
+cheap|安い|These shoes were cheap.|この靴は安かったです。
+behavior|ふるまい、行動|His behavior was strange.|彼のふるまいは奇妙でした。
+quite|とても、かなり|The test was quite difficult.|そのテストはかなり難しかったです。
+valuable|貴重な、価値のある|Time is valuable.|時間は貴重です。
+quietly|静かに|The baby is sleeping quietly.|赤ちゃんは静かに眠っています。
+expression|表現、表情|Learn useful expressions.|役に立つ表現を覚えなさい。
+wisdom|知恵|Old people have a lot of wisdom.|お年寄りは多くの知恵をもっています。
+remain|残る、〜のままである|Only one house remained.|1軒の家だけが残りました。
+generation|世代|The song is loved by every generation.|その歌はあらゆる世代に愛されています。
+pronounce|発音する|How do you pronounce this?|これはどう発音しますか。
+access|利用できること、接近|We have access to the Internet.|私たちはインターネットを利用できます。
+role|役割|She played the role of a queen.|彼女は女王の役を演じました。
+relationship|関係|They have a good relationship.|彼らはよい関係です。
+trust|信頼する|I trust my friends.|私は友達を信頼しています。
+recognize|見て(聞いて)わかる、認める|I didn't recognize you.|あなただとわかりませんでした。
+separate|分ける|Please separate the bottles.|びんを分別してください。
+tough|丈夫な、困難な|This bag is light but tough.|このかばんは軽いけれど丈夫です。
+material|材料、素材|What material is this?|これは何の素材ですか。
+fold|折る、たたむ|Fold the paper in half.|紙を半分に折りなさい。
+creative|創造力のある|She is a creative artist.|彼女は創造力のある芸術家です。
+comfortable|心地よい|This chair is comfortable.|このいすは座り心地がよいです。
+impressed|感動した、感心した|I was impressed by his speech.|私は彼のスピーチに感動しました。
+depend|〜による、頼る(depend on)|It depends on the weather.|それは天気によります。
+temperature|気温、温度|The temperature is rising.|気温が上がっています。
+humid|湿気の多い|Summer in Japan is humid.|日本の夏は湿気が多いです。
+cooperation|協力|Thank you for your cooperation.|ご協力ありがとうございます。
+until|〜まで|Wait until five o'clock.|5時まで待ちなさい。
+actually|実は、実際に|Actually, I don't like coffee.|実は、私はコーヒーが好きではありません。
+reality|現実|Her dream became a reality.|彼女の夢は現実になりました。
+lose|失う、負ける|Don't lose your ticket.|切符をなくさないで。
+difficulty|困難、難しさ|He had difficulty with math.|彼は数学で苦労しました。
+impossible|不可能な|Nothing is impossible.|不可能なことはありません。
+unfortunately|残念ながら|Unfortunately, the shop was closed.|残念ながら、店は閉まっていました。
+experiment|実験|The experiment took two hours.|実験は2時間かかりました。
+organization|組織、団体|The organization helps children.|その団体は子どもたちを助けています。
+discount|割引|Students can get a discount.|学生は割引を受けられます。
+mind|心、考え|Keep this in mind.|これを心にとめておきなさい。
+serious|深刻な、重大な|It is a serious problem.|それは深刻な問題です。
+expect|予想する、期待する|I didn't expect this result.|私はこの結果を予想していませんでした。
+noisy|騒がしい|The street was noisy.|その通りは騒がしかったです。
+remove|取り除く|Remove your hat inside.|中では帽子を取りなさい。
+publish|出版する|Her book was published in May.|彼女の本は5月に出版されました。
+solution|解決策|We found a good solution.|私たちはよい解決策を見つけました。
+relate|関係づける|The two stories are related.|その2つの話は関係しています。
+physical|身体の|Physical exercise is important.|体を動かすことは大切です。
+condition|状態、条件|The car is in good condition.|その車は状態がよいです。
+attend|出席する|All the members attended the meeting.|全員が会議に出席しました。
+pale|顔色が悪い|You look pale. Are you OK?|顔色が悪いですよ。大丈夫ですか。
+health|健康|Sleep is good for your health.|睡眠は健康によいです。
+healthy|健康な、健康によい|I eat healthy food.|私は健康によい食べ物を食べます。
+tiny|とても小さい|I found a tiny frog.|とても小さなカエルを見つけました。
+reuse|再利用する|We reuse these bags.|私たちはこれらの袋を再利用します。
+custom|習慣、慣習|This is an old Japanese custom.|これは古い日本の習慣です。
+global|地球規模の、世界的な|It is a global problem.|それは世界的な問題です。
+disappear|消える、見えなくなる|The cat disappeared.|その猫は姿を消しました。
+fair|公平な|The rule is not fair.|その規則は公平ではありません。
+public|公共の|Don't run in public places.|公共の場所では走ってはいけません。
+rich|豊かな、金持ちの|The sea is rich in fish.|その海は魚が豊富です。
+reach|着く、届く|We reached the top at noon.|私たちは正午に頂上に着きました。
+cheerful|元気な、陽気な|She is always cheerful.|彼女はいつも陽気です。
+relaxed|くつろいだ|I feel relaxed at home.|家ではくつろげます。
+allow|許す|Food is not allowed here.|ここでは食べ物は許されていません。
+lend|貸す|Can you lend me an umbrella?|傘を貸してくれますか。
+including|〜を含めて|Ten people, including me, came.|私を含めて10人が来ました。
+danger|危険|The animals are in danger.|その動物たちは危険な状態です。
+greet|あいさつする|She greeted us with a smile.|彼女は笑顔で私たちにあいさつしました。
+communication|意思の疎通、コミュニケーション|Good communication is important.|よい意思疎通は大切です。
+whole|全体の|The whole class laughed.|クラス全体が笑いました。
+normal|ふつうの|This is a normal day for me.|これは私にとってふつうの1日です。
+courage|勇気|It took courage to say that.|それを言うには勇気が必要でした。
+difference|違い|What is the difference?|違いは何ですか。
+souvenir|おみやげ|I bought souvenirs for my family.|家族におみやげを買いました。
+plant|植物、植える|We planted trees in the park.|私たちは公園に木を植えました。
+distance|距離|The distance is about two miles.|距離は約2マイルです。
+similar|似ている|Your bag is similar to mine.|あなたのかばんは私のと似ています。
+passenger|乗客|All the passengers got off.|乗客は全員降りました。
+fee|料金|The entrance fee is 500 yen.|入場料は500円です。
+nature|自然|I love walking in nature.|私は自然の中を歩くのが大好きです。
+memory|思い出、記憶|I have good memories of Kyoto.|京都にはよい思い出があります。
+entrance|入り口|Let's meet at the entrance.|入り口で会いましょう。
+cultural|文化的な、文化の|We learned about cultural differences.|私たちは文化の違いについて学びました。
+throw|投げる|Don't throw stones.|石を投げてはいけません。
+shape|形|The cake has the shape of a star.|そのケーキは星の形をしています。
+friendly|親しみやすい、友好的な|The people here are friendly.|ここの人たちは親しみやすいです。
+garbage|ごみ|Take the garbage out.|ごみを出してください。
+subject|教科、話題|What subject do you like?|何の教科が好きですか。
+volunteer|ボランティア|I worked as a volunteer.|私はボランティアとして働きました。
+international|国際的な|Kobe is an international city.|神戸は国際的な都市です。
+population|人口|The population of the town is small.|その町の人口は少ないです。
+pollution|汚染|Air pollution is a big problem.|大気汚染は大きな問題です。
+energy|エネルギー|The sun gives us energy.|太陽は私たちにエネルギーをくれます。
+electricity|電気|This town makes its own electricity.|この町は自分で電気を作ります。
+recycle|再利用する|We recycle paper at school.|学校で紙をリサイクルします。
+destroy|破壊する|The fire destroyed the house.|火事がその家を破壊しました。
+damage|損害を与える|The typhoon damaged the roof.|台風が屋根に損害を与えました。
+survive|生き残る|The old tree survived the storm.|その古木は嵐を生き延びました。
+victim|犠牲者、被災者|They helped the victims.|彼らは被災者を助けました。
+opportunity|機会|This is a good opportunity.|これはよい機会です。
+knowledge|知識|He has deep knowledge of plants.|彼は植物の深い知識をもっています。
+confidence|自信|I lost my confidence.|私は自信をなくしました。
+compare|比べる|Compare these two pictures.|この2つの絵を比べなさい。
+conversation|会話|We had a long conversation.|私たちは長い会話をしました。
+curious|好奇心の強い|Children are curious about everything.|子どもは何にでも好奇心をもちます。
+decision|決定、決断|It was a hard decision.|それは難しい決断でした。
+describe|描写する、説明する|Describe your room in English.|あなたの部屋を英語で説明しなさい。
+direction|方向|We walked in the wrong direction.|私たちは違う方向に歩きました。
+disease|病気|The disease spread quickly.|その病気はすぐに広がりました。
+economy|経済|The economy is getting better.|経済はよくなってきています。
+expert|専門家|We asked an expert for help.|私たちは専門家に助けを求めました。
+freedom|自由|Freedom is important to everyone.|自由はだれにとっても大切です。
+gradually|だんだんと|The sky gradually became dark.|空はだんだん暗くなりました。
+habit|習慣、くせ|Reading is a good habit.|読書はよい習慣です。
+heritage|遺産|This castle is a world heritage site.|この城は世界遺産です。
+include|含む|The price includes lunch.|その値段は昼食を含みます。
+issue|問題、論点|This is an important issue.|これは重要な問題です。
+lack|不足|I'm tired from lack of sleep.|睡眠不足で疲れています。
+method|方法|This method is easy.|この方法は簡単です。
+prefer|〜のほうを好む|I prefer tea to coffee.|私はコーヒーよりお茶が好きです。
+probably|たぶん|It will probably rain.|たぶん雨が降るでしょう。
+promise|約束(する)|He kept his promise.|彼は約束を守りました。
+raise|上げる、育てる|Raise your hand if you know.|わかったら手を挙げなさい。
+rise|上がる、のぼる|The sun rises in the east.|太陽は東からのぼります。
+search|探す|I searched for my key.|私はかぎを探しました。
+shock|衝撃を与える、ショック|The news shocked us.|その知らせは私たちに衝撃を与えました。
+simple|簡単な、単純な|The answer was simple.|答えは簡単でした。
+species|(生物の)種|Many species live in this forest.|この森には多くの種が住んでいます。
+survey|調査|We did a survey about breakfast.|私たちは朝食についての調査をしました。
+symbol|象徴、シンボル|The dove is a symbol of peace.|ハトは平和の象徴です。
+tourist|観光客|Tourists enjoy the old streets.|観光客は古い町並みを楽しみます。
+toward|〜のほうへ|She walked toward the sea.|彼女は海のほうへ歩きました。
+translate|翻訳する|He translated the letter into Japanese.|彼はその手紙を日本語に訳しました。
+village|村|My grandparents live in a village.|祖父母は村に住んでいます。
+war|戦争|The war ended in 1945.|その戦争は1945年に終わりました。
+peace|平和|We all hope for peace.|私たちはみな平和を願っています。
+weak|弱い|My legs are weak.|私は脚が弱いです。
+wonder|〜だろうかと思う|I wonder who that man is.|あの男の人はだれだろう。
+lonely|ひとりぼっちの、さびしい|He felt lonely at first.|彼は最初さびしく感じました。
+invention|発明(品)|The phone is a great invention.|電話は偉大な発明です。
+discovery|発見|It was a surprising discovery.|それは驚くべき発見でした。
+close|近い、親しい、閉じる|My house is close to the sea.|私の家は海の近くにあります。
+meeting|会議、集まり|The meeting starts at three.|会議は3時に始まります。
+rest|休む、休憩、残り|You need some rest.|あなたには休憩が必要です。
+wet|ぬれた|My shoes are wet.|私の靴はぬれています。
+bake|(オーブンで)焼く|I bake bread on Sundays.|私は日曜日にパンを焼きます。
+speaker|話す人、スピーカー|The next speaker is Ms. Sato.|次に話す人は佐藤先生です。
+tool|道具|A smartphone is a useful tool.|スマートフォンは便利な道具です。
+leader|指導者、リーダー|He is the leader of our group.|彼は私たちの班のリーダーです。
+pride|誇り|She takes pride in her work.|彼女は自分の仕事に誇りをもっています。
+interest|興味|He has an interest in history.|彼は歴史に興味をもっています。
+loudly|大きな声で|Don't talk loudly here.|ここでは大声で話さないでください。
+clear|はっきりした、晴れた|The water was very clear.|水はとても澄んでいました。
+greeting|あいさつ|We start with a greeting.|私たちはあいさつから始めます。
+balance|釣り合い、バランス|Keep your balance on the bike.|自転車の上でバランスを保ちなさい。
+strongly|強く|I strongly agree with you.|私はあなたに強く賛成します。
+beginning|始まり、最初|The beginning of the movie was sad.|その映画の最初は悲しかったです。
+anyway|とにかく|Anyway, let's go home.|とにかく、家に帰りましょう。
+hide|隠す、隠れる|The cat is hiding under the bed.|猫がベッドの下に隠れています。
+wrong|間違った|I took the wrong bus.|私は違うバスに乗りました。
+final|最後の|This is the final question.|これが最後の質問です。
+meaning|意味|Look up the meaning of the word.|その語の意味を調べなさい。
+guest|客|We have a guest tonight.|今夜はお客さんが来ます。
+feed|えさをやる|I feed the birds every day.|私は毎日鳥にえさをやります。
+`;
+// 熟語: 語句|意味|例文|訳
+const JUKUGO = String.raw`
+be interested in|〜に興味がある|Are you interested in music?|音楽に興味がありますか。
+take part in|〜に参加する|We took part in the event.|私たちはその行事に参加しました。
+look forward to|〜を楽しみに待つ|I look forward to seeing you.|お会いするのを楽しみにしています。
+be able to|〜することができる|You will be able to swim soon.|すぐに泳げるようになりますよ。
+thanks to|〜のおかげで|Thanks to you, we won.|あなたのおかげで勝ちました。
+because of|〜のために(原因)|The game was stopped because of rain.|試合は雨のため中止になりました。
+in front of|〜の前に|Let's meet in front of the station.|駅の前で会いましょう。
+next to|〜のとなりに|The library is next to the park.|図書館は公園のとなりにあります。
+take care of|〜の世話をする|I take care of my little sister.|私は妹の世話をします。
+such as|例えば〜のような|I like fruits such as apples.|私はりんごのような果物が好きです。
+for the first time|初めて|I ate it for the first time.|私はそれを初めて食べました。
+for a long time|長い間|He waited for a long time.|彼は長い間待ちました。
+at first|最初は|At first, I couldn't swim.|最初、私は泳げませんでした。
+come true|(夢などが)実現する|Your dream will come true.|あなたの夢は実現するでしょう。
+take off|〜を脱ぐ|Take off your shoes here.|ここで靴を脱いでください。
+used to|以前はよく〜した|I used to play the piano.|私は以前ピアノをひいていました。
+each other|おたがいに|They helped each other.|彼らはおたがいに助け合いました。
+pay attention to|〜に注意を払う|Pay attention to the cars.|車に注意しなさい。
+by the way|ところで|By the way, what time is it?|ところで、今何時ですか。
+in addition to|〜に加えて|In addition to English, he speaks Chinese.|英語に加えて、彼は中国語も話します。
+according to|〜によると|According to the news, it will snow.|ニュースによると雪が降るそうです。
+be responsible for|〜に責任がある|I am responsible for the class pet.|私はクラスのペットの責任者です。
+be proud of|〜を誇りに思う|We are proud of our town.|私たちは自分の町を誇りに思っています。
+in need|困っている|Let's help people in need.|困っている人を助けましょう。
+on the other hand|その一方で|It is cheap. On the other hand, it is heavy.|それは安い。その一方で重い。
+as a result|その結果|As a result, we were late.|その結果、私たちは遅れました。
+in total|合計で|There are forty people in total.|合計で40人います。
+these days|最近|I get up early these days.|最近、早起きをしています。
+instead of|〜の代わりに|I walked instead of taking a bus.|バスに乗る代わりに歩きました。
+be similar to|〜に似ている|This word is similar to that one.|この語はあの語に似ています。
+depend on|〜による、〜に頼る|The price depends on the size.|値段は大きさによります。
+throw away|〜を捨てる|Don't throw away old clothes.|古い服を捨てないで。
+grow up|成長する、大人になる|I grew up in this town.|私はこの町で育ちました。
+give up|あきらめる|Never give up your dream.|夢をあきらめないで。
+take a rest|休憩する|You should take a rest.|あなたは休むべきです。
+make an effort|努力する|She made an effort every day.|彼女は毎日努力しました。
+on time|時間通りに|The bus came on time.|バスは時間通りに来ました。
+in time|間に合って|I got there in time for lunch.|私は昼食に間に合いました。
+all over the world|世界中で|The song is known all over the world.|その歌は世界中で知られています。
+point of view|ものの見方、視点|Think from her point of view.|彼女の視点から考えなさい。
+right away|すぐに|I will do it right away.|すぐにやります。
+at once|すぐに、同時に|Come here at once.|すぐにここへ来なさい。
+be afraid of|〜をこわがる|I am afraid of snakes.|私はヘビがこわいです。
+be good at|〜が得意である|She is good at drawing.|彼女は絵をかくのが得意です。
+wait for|〜を待つ|I waited for him for an hour.|私は彼を1時間待ちました。
+look for|〜を探す|What are you looking for?|何を探しているのですか。
+look like|〜のように見える、〜に似ている|The cloud looks like a fish.|その雲は魚のように見えます。
+try on|〜を試着する|Can I try on this jacket?|この上着を試着できますか。
+pick up|拾い上げる、迎えに行く|Let's pick up the cans.|缶を拾いましょう。
+wake up|目を覚ます、起こす|I wake up at six.|私は6時に目を覚まします。
+find out|わかる、つきとめる|I found out the truth.|私は真実を知りました。
+at the same time|同時に|They laughed at the same time.|彼らは同時に笑いました。
+in fact|実は、実際は|In fact, I have never met him.|実は、彼に会ったことがありません。
+in this way|このようにして|In this way, paper is made.|このようにして紙は作られます。
+not only A but also B|AだけでなくBも|He is not only kind but also funny.|彼は親切なだけでなくおもしろいです。
+have to|〜しなければならない|I have to get up early.|私は早く起きなければなりません。
+don't have to|〜しなくてよい|You don't have to hurry.|急がなくてもいいですよ。
+want A to B|AにBしてもらいたい|I want you to come.|あなたに来てほしいです。
+ask A to B|AにBするように頼む|She asked me to help her.|彼女は私に手伝ってと頼みました。
+how to|〜のしかた|I know how to cook curry.|私はカレーの作り方を知っています。
+too A to B|AすぎてBできない|I was too tired to study.|疲れすぎて勉強できませんでした。
+global warming|地球温暖化|We must stop global warming.|地球温暖化を止めなければなりません。
+rain forest|熱帯雨林|Many animals live in the rain forest.|多くの動物が熱帯雨林に住んでいます。
+shake hands|握手をする|They smiled and shook hands.|彼らはほほえんで握手しました。
+take a walk|散歩する|Let's take a walk after lunch.|昼食後に散歩しましょう。
+That's too bad.|お気の毒に、それは残念です|A: I have a cold. B: That's too bad.|A:かぜをひいています。B:お気の毒に。
+How about|〜はどうですか|How about going to the sea?|海に行くのはどうですか。
+Shall I|(私が)〜しましょうか|Shall I open the window?|窓を開けましょうか。
+`;
+// 不規則動詞: 原形|過去形|過去分詞|意味
+const DOUSHI = String.raw`
+take|took|taken|取る、連れて行く
+give|gave|given|与える
+see|saw|seen|見る、会う
+eat|ate|eaten|食べる
+write|wrote|written|書く
+speak|spoke|spoken|話す
+go|went|gone|行く
+come|came|come|来る
+become|became|become|〜になる
+know|knew|known|知っている
+grow|grew|grown|育てる、成長する
+throw|threw|thrown|投げる
+draw|drew|drawn|(絵を)かく
+fly|flew|flown|飛ぶ
+break|broke|broken|壊す
+choose|chose|chosen|選ぶ
+forget|forgot|forgotten|忘れる
+get|got|got/gotten|手に入れる
+begin|began|begun|始める
+sing|sang|sung|歌う
+swim|swam|swum|泳ぐ
+drink|drank|drunk|飲む
+run|ran|run|走る
+make|made|made|作る
+keep|kept|kept|保つ、〜し続ける
+hold|held|held|開催する、持つ
+sit|sat|sat|座る
+stand|stood|stood|立つ
+understand|understood|understood|理解する
+tell|told|told|言う、教える
+say|said|said|言う
+hear|heard|heard|聞こえる
+feel|felt|felt|感じる
+leave|left|left|去る、残す
+find|found|found|見つける
+think|thought|thought|考える
+buy|bought|bought|買う
+bring|brought|brought|持ってくる
+catch|caught|caught|捕まえる
+teach|taught|taught|教える
+send|sent|sent|送る
+build|built|built|建てる
+spend|spent|spent|費やす
+lose|lost|lost|失う、負ける
+win|won|won|勝つ
+meet|met|met|会う
+sell|sold|sold|売る
+pay|paid|paid|支払う
+wear|wore|worn|身につけている
+ride|rode|ridden|乗る
+drive|drove|driven|運転する
+fall|fell|fallen|落ちる
+show|showed|shown|見せる
+read|read|read|読む
+put|put|put|置く
+cut|cut|cut|切る
+spread|spread|spread|広がる
+`;
+// つづりを書く問題: 語|意味。★は過去7年の大問5で実際に書かせた語
+const TSUZURI = String.raw`
+★Thursday|木曜日
+★beginner|初心者
+★expression|表現
+★nature|自然
+★sunset|日の入り
+★humid|湿気の多い
+★dark|暗い
+★attention|注意
+★health|健康
+★holiday|祝日、休日
+★address|住所
+★free|無料の、自由な
+★forest|森
+★country|国
+★price|値段、価格
+★river|川
+★sun|太陽
+★cloud|雲
+★interested|興味がある
+★stage|舞台
+★season|季節
+★breakfast|朝食
+★color|色
+★summer|夏
+★airplane|飛行機
+★window|窓
+★save|節約する、救う
+Monday|月曜日
+Tuesday|火曜日
+Wednesday|水曜日
+Saturday|土曜日
+January|1月
+February|2月
+April|4月
+August|8月
+September|9月
+October|10月
+November|11月
+December|12月
+spring|春
+autumn|秋
+winter|冬
+weather|天気
+temperature|気温、温度
+sunny|晴れた
+snow|雪
+mountain|山
+sea|海
+earth|地球
+world|世界
+animal|動物
+plant|植物
+flower|花
+vegetable|野菜
+fruit|果物
+food|食べ物
+water|水
+dinner|夕食
+library|図書館
+museum|博物館、美術館
+hospital|病院
+station|駅
+park|公園
+entrance|入り口
+building|建物
+restaurant|レストラン
+history|歴史
+culture|文化
+language|言語
+science|理科、科学
+music|音楽
+festival|祭り
+event|行事
+volunteer|ボランティア
+future|未来、将来
+dream|夢
+experience|経験
+environment|環境
+information|情報
+money|お金
+ticket|切符
+website|ウェブサイト
+message|伝言
+member|一員、会員
+visitor|訪問者
+children|子どもたち(childの複数形)
+women|女性たち(womanの複数形)
+friend|友達
+family|家族
+student|生徒、学生
+teacher|先生
+doctor|医者
+important|重要な
+popular|人気のある
+famous|有名な
+useful|役に立つ
+beautiful|美しい
+difficult|難しい
+different|違った、いろいろな
+foreign|外国の
+traditional|伝統的な
+delicious|おいしい
+quiet|静かな
+safe|安全な
+second|2番目の
+third|3番目の
+morning|朝、午前
+afternoon|午後
+weekend|週末
+minute|(時間の)分
+`;
+// 過去7年(2020〜2026年)の兵庫県公立入試の英語で、その語が出た年の数。問題・選択肢・聞き取り台本(2026年は台本なし)を文字認識で集計
+const EYEARS={"ability":1,"able":4,"abroad":2,"accept":2,"access":1,"achieve":2,"act":1,"action":1,"activity":4,"actually":1,"add":5,"advice":5,"against":2,"age":3,"agree":2,"agriculture":1,"allow":1,"aloud":1,"also":7,"although":1,"amazing":2,"among":3,"announce":1,"another":5,"anyway":1,"apply":1,"approach":1,"area":5,"arrive":2,"article":1,"as":7,"attend":1,"attention":3,"attract":4,"attractive":2,"audience":2,"bake":2,"balance":1,"because":7,"become":6,"begin":3,"beginning":1,"behavior":1,"behind":2,"believe":5,"belong":4,"below":2,"between":3,"borrow":4,"both":3,"break":4,"bring":5,"building":3,"business":1,"care":4,"career":2,"carefully":4,"carry":2,"cause":2,"center":3,"challenge":3,"chance":6,"change":6,"character":2,"cheap":1,"cheerful":1,"chemical":2,"choose":4,"clear":1,"clearly":2,"close":3,"collect":6,"comfortable":1,"common":4,"communicate":4,"communication":1,"community":3,"company":5,"condition":1,"confident":4,"confused":2,"connect":3,"consider":2,"content":1,"continue":3,"convenience":2,"convenient":3,"cooperation":1,"courage":1,"create":4,"creative":1,"crowded":2,"cultural":1,"culture":4,"custom":1,"customer":2,"daily":5,"danger":1,"dangerous":3,"data":2,"decide":5,"decorate":2,"decrease":2,"departure":1,"depend":1,"design":3,"detail":2,"develop":2,"developing":2,"device":1,"difference":1,"difficulty":1,"disappear":1,"disaster":3,"discount":1,"discover":3,"discuss":2,"distance":1,"dry":2,"during":4,"each":5,"earthquake":3,"easily":5,"education":1,"effect":3,"effective":2,"effort":3,"elderly":2,"electronic":1,"embarrassed":2,"emergency":3,"encourage":1,"engineer":1,"enough":5,"enter":4,"entrance":1,"environment":2,"especially":2,"even":4,"everywhere":1,"exactly":2,"example":7,"excellent":4,"exchange":2,"exercise":2,"exit":1,"expect":1,"expensive":2,"experience":7,"experiment":1,"explain":4,"explanation":1,"express":2,"expression":1,"facility":1,"fact":2,"factory":2,"fair":1,"familiar":3,"farming":1,"feature":1,"fee":1,"feed":1,"feeling":3,"few":1,"field":2,"final":1,"finally":2,"fit":2,"floor":2,"focus":2,"fold":1,"follow":2,"foreign":6,"foreigner":4,"forget":3,"forward":4,"fresh":4,"friendly":2,"garbage":3,"gather":3,"generation":1,"global":1,"goal":2,"goods":2,"government":3,"graduate":3,"greet":1,"greeting":1,"grow":4,"guest":1,"guide":2,"handmade":3,"health":1,"healthy":1,"helpful":6,"hide":1,"history":4,"hold":3,"however":6,"human":1,"humid":1,"hurry":2,"idea":7,"image":3,"imagine":2,"immediately":2,"importance":3,"important":7,"impossible":1,"impressed":1,"improve":5,"including":1,"increase":4,"industry":1,"influence":3,"information":6,"instead":3,"instrument":1,"interest":1,"interested":4,"interview":2,"introduce":5,"invent":4,"invite":3,"judge":3,"keep":5,"key":5,"language":3,"last":5,"late":1,"latest":3,"lead":1,"leader":1,"learn":7,"lend":1,"let":7,"local":3,"lose":1,"loudly":1,"low":3,"machine":4,"manager":1,"material":1,"meal":2,"mean":5,"meaning":1,"medical":1,"medicine":1,"meeting":3,"member":3,"memory":2,"merit":2,"message":4,"mind":1,"miss":3,"mission":2,"mistake":2,"moreover":1,"most":3,"move":3,"movement":1,"natural":2,"nature":1,"necessary":3,"need":7,"neighbor":1,"nervous":3,"noisy":1,"normal":1,"notice":7,"observe":2,"offer":2,"opinion":4,"order":1,"organization":1,"origin":2,"original":2,"other":7,"ourselves":3,"overseas":3,"own":6,"owner":2,"pain":1,"pale":1,"part":3,"pass":2,"passenger":1,"past":2,"patient":1,"pay":5,"perfect":2,"perform":1,"performance":1,"period":3,"phrase":1,"physical":1,"plant":1,"point":7,"polite":1,"popular":5,"positive":1,"prepare":3,"presentation":3,"price":2,"pride":1,"prize":2,"problem":4,"process":1,"produce":1,"product":6,"professional":2,"program":2,"progress":1,"project":1,"pronounce":1,"protect":4,"proud":1,"provide":1,"public":1,"publish":1,"purpose":3,"quality":1,"quickly":4,"quiet":2,"quietly":1,"quite":1,"reach":1,"ready":1,"real":3,"reality":1,"realize":2,"reason":2,"receive":2,"recently":1,"recipe":3,"recognize":1,"recommend":1,"record":1,"recover":1,"reduce":1,"refuse":2,"relate":1,"relationship":1,"relaxed":1,"remain":1,"remember":5,"remind":3,"remove":1,"repair":2,"request":1,"rescue":1,"research":2,"resident":1,"respect":4,"responsible":2,"rest":2,"result":4,"reuse":1,"review":1,"rich":1,"role":1,"rule":3,"safe":2,"safety":3,"save":2,"schedule":2,"screen":2,"secret":3,"seem":1,"sell":3,"send":5,"sense":2,"separate":1,"serious":1,"serve":1,"service":2,"several":2,"shape":2,"share":6,"should":7,"shout":1,"shy":2,"sightseeing":2,"sign":1,"similar":1,"since":3,"situation":4,"skill":5,"social":1,"society":4,"solution":1,"solve":4,"someday":3,"sound":4,"souvenir":1,"space":3,"speaker":2,"special":6,"spread":6,"staff":1,"step":1,"still":2,"strange":2,"strongly":1,"style":2,"subject":1,"succeed":1,"success":3,"successful":3,"such":5,"suddenly":1,"suffer":1,"suggest":1,"support":4,"surprised":2,"system":2,"taste":1,"technology":2,"temperature":1,"though":3,"through":3,"throw":2,"tiny":1,"tool":1,"total":3,"touch":3,"tough":1,"tradition":1,"traditional":3,"treasure":2,"trouble":1,"true":4,"trust":1,"understand":6,"unfortunately":1,"unique":4,"university":2,"until":1,"useful":7,"valuable":1,"variety":1,"various":2,"view":4,"visitor":3,"voice":1,"volunteer":4,"waste":1,"wave":1,"wear":2,"weekend":5,"western":1,"wet":2,"while":1,"whole":1,"win":5,"wisdom":1,"wish":2,"within":1,"without":4,"worker":2,"worried":2,"worry":3,"wrong":1,"young":4};
+
+</script><script>
+// 英語カードの組み立て。IDは語そのもの(w:語)なので、行を並べかえても記録はずれない
+const EUNITS=[['en1','過去問に3年以上出た単語'],['en2','過去問に2年出た単語'],['en3','過去問に1年出た単語'],['en4','まだ出ていない重要単語'],['en5','熟語・会話表現'],['en6','不規則動詞の形'],['en7','つづりを書く']];
+function eigoCards(){
+  const L=t=>t.trim().split('\n').map(l=>l.split('|')),cards=[];
+  const w=L(EITANGO).map((r,i)=>({r,y:EYEARS[r[0].toLowerCase()]||0,i})).sort((a,b)=>b.y-a.y||a.i-b.i);
+  w.forEach(({r,y},i)=>cards.push({id:'w:'+r[0],u:y>2?'en1':y===2?'en2':y?'en3':'en4',type:'W',w:r[0],a:r[1],en:r[2],ja:r[3],y,p:i}));
+  L(JUKUGO).forEach((r,i)=>cards.push({id:'p:'+r[0],u:'en5',type:'W',w:r[0],a:r[1],en:r[2],ja:r[3],ph:true,p:i*5+4}));
+  L(DOUSHI).forEach((r,i)=>cards.push({id:'v:'+r[0],u:'en6',type:'V',r,p:i*6+15}));
+  let a=0,b=0;L(TSUZURI).forEach(r=>{const s=r[0][0]==='★',t=r[0].replace('★','');cards.push({id:'s:'+t,u:'en7',type:'S',w:t,a:r[1],star:s,p:s?a++*7+10:220+b++*4})});
+  cards.sort((x,y)=>x.p-y.p);
+  const units=EUNITS.map(([id,name])=>({id,name,s:'e',n:cards.filter(c=>c.u===id).length}));
+  return{units,cards};
+}
+// 抜き打ち・4択用のまぎらわしい候補。品詞が近く、意味の漢字が重ならないものを選ぶ
+const posOf=a=>{const x=a.split('、')[0].replace(/\(.*?\)/g,'');return/[るうくすつぬむぐぶ]$/.test(x)?'v':/[なの]$|い$|た$/.test(x)?'a':/[にとで]$/.test(x)?'d':'n'};
+function decoys(c,all){
+  const k=new Set(c.a.match(/[一-龠]/g)||[]),ok=all.filter(x=>x!==c&&x.type==='W'&&!!x.ph===!!c.ph&&!(x.a.match(/[一-龠]/g)||[]).some(z=>k.has(z))&&x.a!==c.a);
+  const near=ok.filter(x=>posOf(x.a)===posOf(c.a)),out=[],pool=near.length>5?near:ok;
+  while(out.length<3){const x=pool[Math.random()*pool.length|0];if(!out.includes(x.a))out.push(x.a)}
+  return out;
+}
+function eigoFace(c,all){
+  if(c.type==='W')return{q:c.w,ex:c.en,k:'rec',a:c.a,o:decoys(c,all).join(';'),x:`${c.en}\n${c.ja}${c.y?`\n過去7年のうち${c.y}年で出た語`:''}`,say:c.ph?c.en:c.w+'. '+c.en};
+  if(c.type==='V'){const[b,p,pp,m]=c.r,i=Math.random()<.5;return{q:`${b}(${m})の\n${i?'過去形':'過去分詞'}は?`,k:'txt',ok:(i?p:pp).split('/'),a:i?p:pp,x:`${b} − ${p} − ${pp}\n大問5では、動詞の形を変えて書く問題が毎年出ています。`,say:`${b}, ${p}, ${pp.replace('/',', ')}`}}
+  return{q:`「${c.a.replace(/\(.*?の複数形\)/,m=>m)}」を\n英語1語で書くと?`,hint:`${c.w[0]}${' _'.repeat(c.w.length-1)}(${c.w.length}文字)`,k:'txt',ok:[c.w],a:c.w,x:c.star?'過去7年の大問5で、実際に書かせた語(形を変えて書く場合もある)。':'大問5は、絵や日本語の資料を見て英語1語を書く問題。',say:c.w};
+}
+const canSay=()=>'speechSynthesis'in window;
+function speak(t){if(!canSay())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
+
 </script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='risha-bridge-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const rk=parseCards(RIKA),sh=parseCards(SHAKAI),fg=figCards(),units=[...rk.units.map(u=>({...u,s:'r'})),...sh.units.map(u=>({...u,s:'s'})),...fg.units],cards=[...rk.cards,...sh.cards,...fg.cards];
+const rk=parseCards(RIKA),sh=parseCards(SHAKAI),fg=figCards(),eg=eigoCards(),units=[...rk.units.map(u=>({...u,s:'r'})),...sh.units.map(u=>({...u,s:'s'})),...fg.units,...eg.units],cards=[...rk.cards,...sh.cards,...fg.cards,...eg.cards];
 const U=Object.fromEntries(units.map(u=>[u.id,u])),C=Object.fromEntries(cards.map(c=>[c.id,c]));
 const MS=[50,150,300,430];
-const fresh=()=>({v:1,c:{},log:{},got:[],set:{pace:12,mode:'self',exam:'2027-03-11',subj:'all',nai:'',goal:250,rw:['','','','']}});
+const fresh=()=>({v:1,c:{},log:{},got:[],set:{pace:12,paceE:10,voice:0,mode:'self',exam:'2027-03-11',subj:'all',nai:'',goal:250,rw:['','','','']}});
 const norm=o=>{const f=fresh();return o&&o.c&&o.log?{...f,...o,set:{...f.set,...o.set}}:null};
 let st;try{st=norm(JSON.parse(localStorage.getItem(KEY)))}catch{}st=st||fresh();
 let saveOK=true;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));saveOK=true}catch{saveOK=false}};
@@ -867,32 +1679,38 @@ const cal=()=>{const d=new Date();return dn(d.getFullYear(),d.getMonth(),d.getDa
 const examDay=()=>{const[y,m,d]=(st.set.exam||'2027-03-11').split('-').map(Number);return dn(y,m-1,d)};
 const get=id=>{const a=st.c[id];return a&&{S:a[0],D:a[1],last:a[2],due:a[3],ok:a[4],ng:a[5]}};
 const P=(id,t=today())=>{const c=get(id);return c?recallP(t-c.last,c.S)*(c.S<1?.5:1):0};
-const known=()=>Math.round(cards.reduce((s,c)=>s+P(c.id),0));
-const inS=(c,s)=>s==='all'||U[c.u].s===s;
+const isE=c=>U[c.u].s==='e',NR=cards.length-eg.cards.length,NE=eg.cards.length;
+const known=()=>Math.round(cards.reduce((s,c)=>isE(c)?s:s+P(c.id),0)),knownE=()=>Math.round(eg.cards.reduce((s,c)=>s+P(c.id),0));
+const inS=(c,s)=>s==='all'||(s==='rs'?!isE(c):U[c.u].s===s);
 // 新しい問題の順番: ランク順、同じランクは単元をまぜる
-const seq={};const order=cards.map(c=>{const k=c.u+c.rank;seq[k]=(seq[k]||0)+1;return{c,k:'SAB'.indexOf(c.rank)*1000+seq[k]+hash(c.u)%97/100}}).sort((a,b)=>a.k-b.k).map(x=>x.c);
+const seq={};const order=[...rk.cards,...sh.cards,...fg.cards].map(c=>{const k=c.u+c.rank;seq[k]=(seq[k]||0)+1;return{c,k:'SAB'.indexOf(c.rank)*1000+seq[k]+hash(c.u)%97/100}}).sort((a,b)=>a.k-b.k).map(x=>x.c).concat(eg.cards);
 const dues=(s='all')=>{const t=today();return cards.filter(c=>inS(c,s)&&st.c[c.id]&&get(c.id).due<=t).sort((a,b)=>P(a.id)-P(b.id))};
 const news=(s='all')=>order.filter(c=>inS(c,s)&&!st.c[c.id]);
-const newToday=()=>st.log[today()]?.[2]||0;
-const newLeft=s=>Math.min(Math.max(0,st.set.pace-newToday()),news(s).length);
+// log = [解いた数, 一発正解, 新しい問題(全部), 秒, 新しい問題(英語)]
+const newE=()=>st.log[today()]?.[4]||0,newToday=()=>(st.log[today()]?.[2]||0)-newE();
+const newLeft=s=>s==='all'?newLeft('rs')+newLeft('e'):s==='e'?Math.min(Math.max(0,st.set.paceE-newE()),news('e').length):Math.min(Math.max(0,st.set.pace-newToday()),news(s).length);
+// 新しい問題をk問。おまかせのときは、残りの割合に合わせて理社と英語をまぜる
+const pickNew=(s,k)=>{if(s!=='all')return news(s).slice(0,k);const a=newLeft('rs'),b=newLeft('e'),e=a+b?Math.round(k*b/(a+b)):0;return[...news('rs').slice(0,k-e),...news('e').slice(0,e)]};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function build(n,unit){
   const s=st.set.subj;
   if(unit){const m=cards.filter(c=>c.u===unit),seen=m.filter(c=>st.c[c.id]).sort((a,b)=>P(a.id)-P(b.id)),nw=order.filter(c=>c.u===unit&&!st.c[c.id]);const d=seen.filter(c=>P(c.id)<.93).slice(0,6);return shuffle([...new Set([...d,...nw,...seen])].slice(0,n))}
   const d=dues(s),nl=newLeft(s),nn=Math.min(nl,Math.max(Math.round(n*.3),n-d.length));
-  let a=[...d.slice(0,n-nn),...news(s).slice(0,nn)];
-  if(a.length<n){const have=new Set(a);a.push(...[...news(s),...cards.filter(c=>inS(c,s)&&st.c[c.id]).sort((x,y)=>P(x.id)-P(y.id))].filter(c=>!have.has(c)).slice(0,n-a.length))}
+  let a=[...d.slice(0,n-nn),...pickNew(s,nn)];
+  if(a.length<n){const have=new Set(a);a.push(...[...news(s==='all'?'rs':s),...cards.filter(c=>inS(c,s)&&st.c[c.id]).sort((x,y)=>P(x.id)-P(y.id))].filter(c=>!have.has(c)).slice(0,n-a.length))}
   return shuffle(a);
 }
 let view='home',ses=null;
-function go(v){view=v;for(const x of['home','play','done','units','plan','set'])$('v-'+x).hidden=x!==v;$('nav').hidden=v==='play';for(const b of $('nav').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');({home,units:unitsV,plan,set:setV})[v]?.();scrollTo(0,0)}
+function go(v){view=v;for(const x of['home','play','done','units','plan','set','sort'])$('v-'+x).hidden=x!==v;$('nav').hidden=v==='play';for(const b of $('nav').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');({home,units:unitsV,plan,set:setV,sort:sortV})[v]?.();scrollTo(0,0)}
 
-function bridge(p){
+function bridge(p,e){
   const x0=52,x1=348,y=112,t1=132,t2=268,top=30,x=x0+(x1-x0)*p;
   const cy=q=>q<t1?y-(y-top)*((q-x0)/(t1-x0))**1.5:q>t2?y-(y-top)*((x1-q)/(x1-t2))**1.5:y-8-(y-8-top)*((q-200)/68)**2;
   const path=(a,b)=>{let d='';for(let q=a;q<=b;q+=2)d+=(d?'L':'M')+q+' '+cy(q).toFixed(1);return d};
   let h='';for(let q=x0+8;q<=x;q+=8)h+=`M${q} ${cy(q).toFixed(1)}V${y}`;
   const tower=(q,on)=>`<g opacity="${on?1:.35}"><path d="M${q-5} 150L${q-3.5} ${top-4}h2.5V150zM${q+2} 150V${top-4}h2.5L${q+6} 150z" fill="#dbe9e6"/><path d="M${q-3} 44h6M${q-3} 62h6M${q-3} 82h6M${q-4} 126h8" stroke="#a9c3bf" stroke-width="3"/><path d="M${q-12} 150h24v12h-24z" fill="#b9c9c8"/></g>`;
+  // 英単語を覚えた分だけ、ケーブルに明かりがともる
+  let li='';const NL=44;for(let i=0;i<Math.round(e*NL);i++){const q=x0+4+(x1-x0-8)*((i*17)%NL)/(NL-1);li+=`<circle cx="${q.toFixed(1)}" cy="${cy(q).toFixed(1)}" r="2.300" fill="#ffd84d" stroke="#8a5a00" stroke-width=".5"/>`}
   $('bridge').innerHTML=`<circle cx="306" cy="40" r="15" fill="light-dark(#fff3c4,#f3f0d7)"/>
   <path d="M-200 124Q-120 88-40 104T120 118T240 116T400 100T600 120V140H-200z" fill="light-dark(#a9d8e2,#1b5870)"/>
   <path d="M-600 126H1000V180H-600z" fill="light-dark(#1f86a6,#0c4a64)"/><path d="M-600 146H1000V180H-600z" fill="light-dark(#0a5f80,#0a4159)"/>
@@ -903,14 +1721,14 @@ function bridge(p){
   <path d="M${x0} ${y}H${x1}M${path(x0,x1).slice(1)}" stroke="#fff" stroke-opacity=".55" stroke-width="1.300" stroke-dasharray="3 4" fill="none"/>
   ${tower(t1,x>=t1)}${tower(t2,x>=t2)}
   <path d="${h||'M0 0'}" stroke="#eaf5f3" stroke-width=".9"/><path d="${path(x0,x)}" stroke="#fff" stroke-width="2.400" fill="none"/>
-  <path d="M30 ${y+1}H${x}" stroke="#f4fbfa" stroke-width="6"/><path d="M30 ${y+5}H${x}" stroke="#7f9d9b" stroke-width="2.400"/>
+  ${li}<path d="M30 ${y+1}H${x}" stroke="#f4fbfa" stroke-width="6"/><path d="M30 ${y+5}H${x}" stroke="#7f9d9b" stroke-width="2.400"/>
   <g transform="translate(${x-7} ${y-9})"><path d="M0 7V3l3-3h7l3 3h2v4z" fill="#ff5a2b"/><path d="M3.500 1.200h2.500v2H2zM7 1.200h2.500l2 2H7z" fill="#fff"/><circle cx="4" cy="7.500" r="1.900" fill="#08202c"/><circle cx="11" cy="7.500" r="1.900" fill="#08202c"/></g>`;
 }
 function home(){
   const t=today(),k=known(),d=examDay()-cal(),L=st.log[t]||[0,0,0],first=!Object.keys(st.c).length,left=dues().length+newLeft('all'),sk=streakOf(st.log,t);
-  $('days').textContent=d>0?`あと${d}日`:d===0?'今日!':'おつかれさま';$('known').textContent=k;$('total').textContent=`/ ${cards.length}問`;bridge(k/cards.length);
+  $('days').textContent=d>0?`あと${d}日`:d===0?'今日!':'おつかれさま';$('known').textContent=k;$('total').textContent=`/ ${NR}問(理社)`;const ke=knownE();$('ken').textContent=ke;$('ten').textContent=`/ ${NE}`;bridge(k/NR,ke/NE);$('tosort').hidden=st.set.subj!=='e'||!news('e').some(c=>c.type==='W');
   $('start').textContent=first?'まず3問だけ':left?'10問はじめる':'おかわり10問';
-  $('startnote').textContent=d===0?'新しいことは覚えなくて大丈夫。いつもの順番で、取れる問題から。':first?'1分で終わります。まちがえるほど、次に覚えやすくなる。':left?`5分くらい。今日のぶんは残り${left}問`:'今日のぶんは終わり。もう休んで大丈夫。';
+  $('start').disabled=false;$('startnote').textContent=d===0?'新しいことは覚えなくて大丈夫。いつもの順番で、取れる問題から。':first?'1分で終わります。まちがえるほど、次に覚えやすくなる。':left?`5分くらい。今日のぶんは残り${left}問`:'今日のぶんは終わり。もう休んで大丈夫。';
   for(const b of $('subj').children)b.setAttribute('aria-pressed',b.dataset.s===st.set.subj);
   const tot=L[0]+left;$('todaytxt').textContent=`${L[0]}問 / ${tot}問`;$('todaybar').style.width=(tot?L[0]/tot*100:100)+'%';
   $('run').textContent=sk.run;$('pass').textContent=sk.pass;
@@ -921,7 +1739,7 @@ function home(){
 }
 function begin(unit){
   const n=Object.keys(st.c).length?10:3,q=build(unit?10:n,unit);if(!q.length)return;
-  ses={q:q.map(c=>({c,again:false})),i:0,n:q.length,done:0,ok:0,k0:known(),miss:[],unit};go('play');card();
+  ses={q:q.map(c=>({c,again:false})),i:0,n:q.length,done:0,ok:0,k0:known(),e0:knownE(),miss:[],unit};go('play');card();
 }
 const say=(id)=>{const c=get(id),n=c.due-today();return c.due>9e4?'もう覚えた。試験まで出ません。':n<=1?'次は明日':`次は${n}日後`};
 function record(it,g){
@@ -929,12 +1747,12 @@ function record(it,g){
   const old=get(id),l=st.log[t]||=[0,0,0];
   it.prev=st.c[id];const m=nextMemory(old,g,t);
   st.c[id]=[+m.S.toFixed(3),+m.D.toFixed(2),t,nextDue(id,m.S,t,examDay()),(old?.ok||0)+(g>1),(old?.ng||0)+(g===1)];
-  l[3]=(l[3]||0)+Math.min(90,Math.round((Date.now()-(ses.t0||Date.now()))/1e3));l[0]++;if(g>1){l[1]++;ses.ok++}if(!old)l[2]++;save();
+  l[3]=(l[3]||0)+Math.min(90,Math.round((Date.now()-(ses.t0||Date.now()))/1e3));l[0]++;if(g>1){l[1]++;ses.ok++}if(!old){l[2]++;if(isE(it.c))l[4]=(l[4]||0)+1}save();
 }
 // 1問ぶんの形をそろえる。図の問題はここで毎回作り直す
 const XY=a=>`Xは${a[0]==='正'?'正しい':'誤り'}・Yは${a[1]==='正'?'正しい':'誤り'}`;
 function face(c){
-  if(c.gen)return c.gen();
+  if(c.gen)return c.gen();if(isE(c))return eigoFace(c,eg.cards);
   if(c.type==='T')return{q:'次の2つの文は、それぞれ正しい?\n\n'+c.q,k:'pick',opts:['正正','正誤','誤正','誤誤'].map(XY),a:XY(c.a),x:c.x};
   if(c.type==='O')return{q:c.q,k:'ord',items:c.o,need:4,a:c.o.join(' → '),x:c.x};
   const m=/^([\d.]+)([^\d、・]{0,6})$/.exec(c.a);
@@ -947,10 +1765,10 @@ function card(){
   ses.k=k;
   $('pbar').style.width=ses.done/ses.n*100+'%';$('pn').textContent=`${Math.min(ses.done+1,ses.n)}/${ses.n}`;
   $('unit').textContent=U[c.u].name;$('kind').textContent=(it.again?'もう一度':!m?'はじめて':'復習')+(k==='one'&&st.set.mode==='self'?'・抜き打ち':'');
-  $('q').textContent=f.q;$('fig').innerHTML=f.svg||'';$('fig').hidden=!f.svg;
-  $('fb').hidden=true;$('show').hidden=k!=='rec';$('nf').hidden=k!=='num';$('opts').hidden=k==='num';$('opts').innerHTML='';
+  $('q').textContent=f.q;$('q').style.fontSize=c.type==='W'?'32px':'';$('q').style.minHeight=f.ex||f.hint?'0':'';$('exs').textContent=f.ex||f.hint||'';$('exs').hidden=!(f.ex||f.hint);$('say').hidden=!f.say||!canSay();$('fig').innerHTML=f.svg||'';$('fig').hidden=!f.svg;
+  $('fb').hidden=true;$('show').hidden=k!=='rec';$('nf').hidden=k!=='num'&&k!=='txt';$('opts').hidden=!$('nf').hidden;$('opts').innerHTML='';
   if(k==='rec')$('opts').innerHTML='<p class="sub">声に出すか、頭の中で言い切ってから押そう。わからなければ、すぐ見てOK。</p>';
-  if(k==='num'){$('nv').value='';$('nv').disabled=$('nb').disabled=false;$('nu').textContent=f.u}
+  if(k==='num'||k==='txt'){const t=k==='txt';$('nv').value='';$('nv').inputMode=t?'text':'decimal';$('nv').lang=t?'en':'';$('nv').placeholder=t?'英語を入力':'数字を入力';$('nv').ariaLabel=t?'答えの英語':'答えの数字';$('nv').disabled=$('nb').disabled=false;$('nu').textContent=t?'':f.u}
   if(k==='ord'){ses.os=shuffle(f.items);if(ses.os.join()===f.items.join())ses.os.reverse();drawO()}
   if(k==='one'){ses.os=shuffle([f.a,...f.o.split(';')]);if(Math.random()<.25)ses.os=ses.os.filter(o=>o!==f.a);ses.j=0;drawOne()}
   if(k==='pick'||k==='four'){ses.os=k==='pick'?f.opts:shuffle([f.a,...f.o.split(';')]);const h=ses.os.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('');$('opts').innerHTML=ses.os.every(o=>o.length<3)?`<div class="d8">${h}</div>`:h}
@@ -962,28 +1780,35 @@ const addMiss=it=>{if(!ses.miss.some(m=>m.c===it.c))ses.miss.push({c:it.c,f:it.f
 function answer(ok){
   const it=ses.q[ses.i],c=it.c;ses.g=ok?3:1;record(it,ses.g);if(!ok)addMiss(it);
   reveal();$('mark').textContent=ok?(it.again?'今度はOK':'正解'):'おしい。ここで覚えよう';$('mark').style.color=ok?'var(--ok)':'var(--ng)';
-  $('nx').textContent=ok?say(c.id):(it.n||0)>=2?'3回やったので今日はここまで。明日また出ます。':c.gen&&it.f.k!=='rec'?'この回のうちに、数字や形を変えてもう一度出ます。':'この回のうちに、もう一度出ます。';$('guess').hidden=!ok||it.again||ses.k==='num'||ses.k==='ord';$('next').hidden=false;$('grade').innerHTML='';$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'});
+  $('nx').textContent=ok?say(c.id):(it.n||0)>=2?'3回やったので今日はここまで。明日また出ます。':c.gen&&it.f.k!=='rec'?'この回のうちに、数字や形を変えてもう一度出ます。':'この回のうちに、もう一度出ます。';$('guess').hidden=!ok||it.again||ses.k==='num'||ses.k==='txt'||ses.k==='ord';$('next').hidden=false;$('grade').innerHTML='';$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'});
 }
-function reveal(){const f=ses.q[ses.i].f;$('fb').hidden=false;$('show').hidden=true;$('ans').textContent=ansText(f);$('ex').textContent=f.x}
+function reveal(){const f=ses.q[ses.i].f;$('fb').hidden=false;$('show').hidden=true;$('ans').textContent=ansText(f);$('ex').textContent=f.x;if(f.say&&+st.set.voice)speak(f.say)}
 function advance(){
   const it=ses.q[ses.i];
   if(ses.g===1&&(it.n||0)<2)ses.q.splice(Math.min(ses.q.length,ses.i+4),0,{c:it.c,again:true,n:(it.n||0)+1});else{ses.done++;if(ses.g===1)ses.left=(ses.left||0)+1}
   ses.i++;ses.i<ses.q.length?card():finish();
 }
 function finish(){
-  const k=known(),up=k-ses.k0,t=today(),hit=[];
+  const k=known(),up=k-ses.k0,ue=knownE()-(ses.e0??knownE()),t=today(),hit=[];
   MS.forEach((m,i)=>{if(k>=m&&!st.got.includes(i)){st.got.push(i);hit.push(i)}});save();
-  $('dh').textContent=up>0?`橋が${up}問ぶんのびた`:'復習できた';
-  $('dp').textContent=`一発正解 ${ses.ok}/${ses.n}。`+(ses.miss.length?(ses.left?`まちがえた${ses.miss.length}問のうち、${ses.miss.length-ses.left}問はその場で正解できた。`:`まちがえた${ses.miss.length}問も、最後は全部正解できた。`)+'明日もう一度出ます。':'全部思い出せた。次に出る日が先にのびました。')+(saveOK?'':' ※この画面では記録を保存できません。別のブラウザで開いてください。');
+  $('dh').textContent=up>0?`橋が${up}問ぶんのびた`:ue>0?`英単語が${ue}語ふえた`:'復習できた';
+  $('dp').textContent=(up>0&&ue>0?`英単語も${ue}語ふえた。`:'')+`一発正解 ${ses.ok}/${ses.n}。`+(ses.miss.length?(ses.left?`まちがえた${ses.miss.length}問のうち、${ses.miss.length-ses.left}問はその場で正解できた。`:`まちがえた${ses.miss.length}問も、最後は全部正解できた。`)+'明日もう一度出ます。':'全部思い出せた。次に出る日が先にのびました。')+(saveOK?'':' ※この画面では記録を保存できません。別のブラウザで開いてください。');
   $('dreward').innerHTML=hit.map(i=>`<div style="background:var(--accbg);color:var(--accink);border-radius:16px;padding:18px"><b class="big" style="font-size:22px">${MS[i]}問達成</b><p>${esc(st.set.rw[i]||'ごほうびを家族と決めよう')}</p></div>`).join('');
   $('again').textContent=dues(st.set.subj).length+newLeft(st.set.subj)?'もう10問':'おかわり10問';$('share').textContent='今日の記録をコピーして送る';
   $('dmiss').innerHTML=ses.miss.length?'<h3 style="margin-top:14px">今日のまちがい</h3>'+ses.miss.map(({f})=>`<div style="border-top:1.5px solid var(--line);padding-top:12px"><p style="white-space:pre-line">${esc(f.q)}</p>${f.svg||''}<p><b>${esc(ansText(f))}</b></p><p class="sub">${esc(f.x)}</p></div>`).join(''):'';
   go('done');sync();
 }
-function unitsV(){$('ulist').innerHTML=['r','s'].map(s=>`<h3 style="margin-top:22px">${s==='r'?'理科':'社会'}</h3>`+units.filter(u=>u.s===s).map(u=>{const m=cards.filter(c=>c.u===u.id),k=m.reduce((a,c)=>a+P(c.id),0);return`<button class="u" data-u="${u.id}"><span>${u.name}</span><span class="sub">${Math.round(k)}/${m.length}</span><span class="bar"><i style="width:${k/m.length*100}%"></i></span></button>`}).join('')).join('')}
+function unitsV(){$('ulist').innerHTML=['r','s','e'].map(s=>`<h3 style="margin-top:22px">${{r:'理科',s:'社会',e:'英語'}[s]}</h3>`+units.filter(u=>u.s===s).map(u=>{const m=cards.filter(c=>c.u===u.id),k=m.reduce((a,c)=>a+P(c.id),0);return`<button class="u" data-u="${u.id}"><span>${u.name}</span><span class="sub">${Math.round(k)}/${m.length}</span><span class="bar"><i style="width:${k/m.length*100}%"></i></span></button>`}).join('')).join('')}
 const rows=(id,d)=>$(id).innerHTML=d.map(([n,v])=>`<div class="r ${v<35?'lo':''}"><span>${n}</span><span class="b"><i style="width:${v*.72}%"></i>${v}%</span></div>`).join('');
 rows('f1',[['神経の種類',76.3],['マグマのねばりけと鉱物',73.6],['地震の発生時刻',70.3],['水溶液の性質',61.7],['イオンのでき方',58.7],['うでにはたらく力の計算',6.5],['最大の消費電力の計算',4.8],['中和とイオンの割合',2.2],['斜面の通過時間の計算',.2]]);
 rows('f2',[['情報リテラシー',96.5],['奈良時代の仏教文化',86.3],['生存権',79.8],['地形図の読み取り',71.1],['江戸時代の外交',68.5],['環太平洋の気候',34.2],['希少性',32.9],['日本と各国の貿易',32.8],['関東地方の工業',16.2]]);
+$('f3').innerHTML=['experience','notice','information','improve','popular','local','disaster','environment'].map(w=>{const c=C['w:'+w];return`<div class="r"><span>${w} <span class="sub">${c.a.split('、')[0]}</span></span><span class="b"><i style="width:${c.y/7*72}%"></i>${c.y}年</span></div>`}).join('');
+// 仕分け: 知っている単語を、最初から「よく覚えている」状態にする
+let sp=0,sl=[],sn=0;
+function sortV(){const a=news('e').filter(c=>c.type==='W');if(sp>=a.length)sp=0;sl=a.slice(sp,sp+12);$('sgrid').innerHTML=sl.map((c,i)=>`<button data-i="${i}" aria-pressed="false">${esc(c.w)}</button>`).join('');$('snext').textContent='次の12語';$('snext').disabled=!sl.length;$('snote').textContent=sl.length?`残り${a.length-sp}語。今回外した単語 ${sn}語`:'新しい単語はもうありません。'}
+$('sgrid').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+const sortDo=()=>{const t=today();let k=0;[...$('sgrid').children].forEach((b,i)=>{if(b.getAttribute('aria-pressed')!=='true')return;const m=nextMemory(null,4,t),id=sl[i].id,due=nextDue(id,m.S+hash(id)%7-3,t,examDay());st.c[id]=[+m.S.toFixed(3),+m.D.toFixed(2),t,due,1,0];k++});sp+=sl.length-k;sn+=k;if(k)save()};
+$('tosort').onclick=()=>{sp=0;sn=0;go('sort')};$('snext').onclick=()=>{sortDo();sortV();scrollTo(0,0)};$('squit').onclick=()=>{sortDo();go('home');sync()};
 function need(){
   const n=parseFloat(st.set.nai),g=+st.set.goal||0,e=$('need');
   if(!(n>=0&&n<=250)){e.innerHTML='内申点を入れると、当日の目標点が出ます。';return}
@@ -997,8 +1822,9 @@ function curve(){
   s.innerHTML=`<path d="M34 ${Y(1)}V${h-30}H${w-8}" stroke="var(--sub)" fill="none"/><path d="${line(0,40,1.2)}" stroke="var(--sub)" stroke-width="2.500" stroke-dasharray="5 5" fill="none"/>`+[[0,3,3.17],[3,14,10.7],[14,40,34]].map(([a,b,S])=>`<path d="${line(a,b,S)}" stroke="var(--acc)" stroke-width="4" fill="none"/>${a?`<path d="M${X(a)} ${Y(.9)}V${Y(1)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="2 3"/>`:''}`).join('')+`<g font-size="13" fill="var(--ink)"><text x="0" y="${Y(1)+5}">100</text><text x="6" y="${Y(.5)+5}">50</text><text x="${X(16)}" y="${Y(.82)}" font-weight="700">忘れる前に復習</text><text x="${X(16)}" y="${Y(.37)+16}">復習なし</text><text x="34" y="${h-10}">今日</text><text x="${w-8}" y="${h-10}" text-anchor="end">40日後</text></g>`;
 }
 function plan(){$('nai').value=st.set.nai;$('goal').value=st.set.goal;need();curve()}
-function pacenote(){const n=Math.ceil(news().length/st.set.pace),d=new Date(Date.now()+n*864e5);$('pacenote').textContent=news().length?`毎日続けると、${d.getMonth()+1}月${d.getDate()}日ごろに全問をひと通り終えます。`:'全問に一度は取り組みました。'}
-function setV(){if(![...$('pace').options].some(o=>+o.value===st.set.pace))$('pace').add(new Option(`家族の設定(${st.set.pace}問)`,st.set.pace));$('pace').value=st.set.pace;$('mode').value=st.set.mode;$('exam').value=st.set.exam;$('rws').innerHTML=MS.map((m,i)=>`<label>${m}問${st.got.includes(i)?'(達成)':''}<input id="rw${i}" data-rw="${i}" maxlength="60" placeholder="例:${['好きなアイス','マンガ1冊','焼肉','合格祝いの予約'][i]}"></label>`).join('');MS.forEach((m,i)=>$('rw'+i).value=st.set.rw[i]);pacenote();$('bkmsg').textContent='';syncV()}
+function pacenote(){const ne=news('e').length,de=new Date(Date.now()+Math.ceil(ne/(st.set.paceE||1))*864e5);$('paceEnote').textContent=!st.set.paceE?'復習だけが出ます。':ne?`出た年が多い単語から順に出ます。`+(ne/st.set.paceE<=Math.max(0,examDay()-cal()-7)?`このペースだと${de.getMonth()+1}月${de.getDate()}日ごろに一周。`:`このペースだと入試までに全部は終わりませんが、大事な順なので大丈夫。「知ってる単語をまとめて外す」を使うと早く進みます。`):'全部に一度は取り組みました。';
+  const nr=news('rs').length,n=Math.ceil(nr/st.set.pace),d=new Date(Date.now()+n*864e5);$('pacenote').textContent=nr?`毎日続けると、${d.getMonth()+1}月${d.getDate()}日ごろに全問をひと通り終えます。`:'全問に一度は取り組みました。'}
+function setV(){if(![...$('pace').options].some(o=>+o.value===st.set.pace))$('pace').add(new Option(`家族の設定(${st.set.pace}問)`,st.set.pace));$('pace').value=st.set.pace;$('paceE').value=st.set.paceE;$('voice').value=st.set.voice;$('mode').value=st.set.mode;$('exam').value=st.set.exam;$('rws').innerHTML=MS.map((m,i)=>`<label>${m}問${st.got.includes(i)?'(達成)':''}<input id="rw${i}" data-rw="${i}" maxlength="60" placeholder="例:${['好きなアイス','マンガ1冊','焼肉','合格祝いの予約'][i]}"></label>`).join('');MS.forEach((m,i)=>$('rw'+i).value=st.set.rw[i]);pacenote();$('bkmsg').textContent='';syncV()}
 // ---- 家族のシートとの連携。接続先はこの端末にだけ保存し、公開しているファイルには書かない
 const SK='risha-bridge-sync';let sy;try{sy=JSON.parse(localStorage.getItem(SK))}catch{}sy=sy||{};
 const saveSy=()=>{try{localStorage.setItem(SK,JSON.stringify(sy))}catch{}};
@@ -1006,10 +1832,10 @@ const iso=n=>new Date(n*864e5).toISOString().slice(0,10),total=o=>Object.values(
 function setExam(v){if(v===st.set.exam)return;st.set.exam=v;for(const id in st.c){const c=st.c[id];c[3]=nextDue(id,c[0],c[2],examDay())}}
 function report(){
   const t=today(),ks=Object.keys(st.log).map(Number),days=[];if(ks.length)for(let d=Math.min(...ks);d<=t;d++){const l=st.log[d]||[0,0,0,0];days.push([iso(d),l[0],l[1],l[2],Math.round((l[3]||0)/60)])}
-  const sn=u=>u.s==='r'?'理科':'社会',k=known(),i=MS.findIndex((m,i)=>!st.got.includes(i));
+  const sn=u=>({r:'理科',s:'社会',e:'英語'})[u.s],k=known(),i=MS.findIndex((m,i)=>!st.got.includes(i));
   const us=units.map(u=>{const m=cards.filter(c=>c.u===u.id),x=m.map(c=>get(c.id)).filter(Boolean);return[sn(u),u.name,Math.round(m.reduce((a,c)=>a+P(c.id),0)*10)/10,m.length,x.length,x.reduce((a,c)=>a+c.ok,0),x.reduce((a,c)=>a+c.ng,0)]});
   const weak=cards.filter(c=>get(c.id)?.ng).sort((a,b)=>get(b.id).ng-get(a.id).ng||P(a.id)-P(b.id)).slice(0,40).map(c=>{const m=get(c.id),f=face(c),v=c.gen&&f.k!=='rec';return[sn(U[c.u]),U[c.u].name,f.q.replace(/\s*\n\s*/g,' ')+(v?'(数字や図は毎回変わります)':c.gen?'(図の問題)':''),v?'':ansText(f),m.ng,m.ok,iso(m.last)]});
-  return{v:1,total:total(st),days,units:us,weak,streak:streakOf(st.log,t).run,known:k,all:cards.length,next:i<0?'全部達成':`${MS[i]}問(あと${Math.max(0,MS[i]-k)}問)${st.set.rw[i]?' '+st.set.rw[i]:''}`,pace:st.set.pace,exam:st.set.exam,rw:st.set.rw,backup:JSON.stringify(st)};
+  return{v:1,total:total(st),days,units:us,weak,streak:streakOf(st.log,t).run,known:k,all:NR,next:i<0?'全部達成':`${MS[i]}問(あと${Math.max(0,MS[i]-k)}問)${st.set.rw[i]?' '+st.set.rw[i]:''}/英語 ${knownE()}/${NE}問`,pace:st.set.pace,exam:st.set.exam,rw:st.set.rw,backup:JSON.stringify(st)};
 }
 function applySet(x){
   if(!x)return;const rw=Array.isArray(x.rw)?x.rw.slice(0,4).map(v=>String(v||'').slice(0,60)):[],ex=/^\d{4}-\d\d-\d\d$/.test(x.exam)?x.exam:'';
@@ -1050,16 +1876,19 @@ $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||ses.g)return;con
   if(ses.k==='one'){const yes=b.dataset.y==='1',hit=ses.os[ses.j]===f.a;if(yes||hit){off();b.classList.add(yes&&hit?'ok':'ng');answer(yes&&hit)}else if(++ses.j<ses.os.length)drawOne();else{$('opts').innerHTML='<p class="cand">この中に答えはなかった</p>';answer(true)}return}
   if(ses.k==='ord'){const p=ses.pick.indexOf(i);p<0?ses.pick.push(i):ses.pick.splice(p,1);drawO();if(ses.pick.length===f.need){const ok=ses.pick.every((x,n)=>ses.os[x]===f.items[n]);off();ses.pick.forEach((x,n)=>$('opts').querySelectorAll('button')[x].classList.add(ses.os[x]===f.items[n]?'ok':'ng'));answer(ok)}return}
   const ok=ses.os[i]===f.a;off();[...$('opts').querySelectorAll('button')].forEach((x,n)=>{if(ses.os[n]===f.a)x.classList.add('ok')});if(!ok)b.classList.add('ng');answer(ok)};
-$('nf').onsubmit=e=>{e.preventDefault();if(ses.g)return;const f=ses.q[ses.i].f,t=$('nv').value.normalize('NFKC').replace(/[,\s]/g,''),v=t===''?NaN:Number(t.replace(/[^\d.\-].*$/,''));if(!Number.isFinite(v)||!/\d/.test(t)){$('nv').value='';$('nv').focus();return}
+$('nf').onsubmit=e=>{e.preventDefault();if(ses.g)return;const f=ses.q[ses.i].f;if(ses.k==='txt'){const w=$('nv').value.normalize('NFKC').trim().toLowerCase().replace(/[’‘]/g,"'");if(!w){$('nv').focus();return}$('nv').disabled=$('nb').disabled=true;$('nv').blur();answer(f.ok.some(o=>o.toLowerCase()===w));return}
+  const t=$('nv').value.normalize('NFKC').replace(/[,\s]/g,''),v=t===''?NaN:Number(t.replace(/[^\d.\-].*$/,''));if(!Number.isFinite(v)||!/\d/.test(t)){$('nv').value='';$('nv').focus();return}
   $('nv').disabled=$('nb').disabled=true;$('nv').blur();answer(Math.abs(v-f.a)<=(f.tol||1e-6)+1e-9)};
-$('show').onclick=()=>{const c=ses.q[ses.i].c,t=today();reveal();$('mark').textContent='答え';$('mark').style.color='';$('nx').textContent='正直に選ぶほど、復習のタイミングが合います。';$('guess').hidden=$('next').hidden=true;
-  $('grade').innerHTML=[['出なかった',1],['あいまい',2],['言えた',3]].map(([n,g])=>{const d=nextDue(c.id,nextMemory(get(c.id),g,t).S,t,examDay())-t;return`<button data-g="${g}">${n}<small>${g===1?'もう一度':d>9e4?'完了':d<=1?'明日':d+'日後'}</small></button>`}).join('')};
+$('say').onclick=()=>speak(ses.q[ses.i].f.say);
+$('show').onclick=()=>{const c=ses.q[ses.i].c,t=today();$('grade').style.gridTemplateColumns=`repeat(${isE(c)?4:3},minmax(0,1fr))`;reveal();$('mark').textContent='答え';$('mark').style.color='';$('nx').textContent='正直に選ぶほど、復習のタイミングが合います。';$('guess').hidden=$('next').hidden=true;
+  $('grade').innerHTML=[['出なかった',1],['あいまい',2],['言えた',3],...(isE(c)?[['楽勝',4]]:[])].map(([n,g])=>{const d=nextDue(c.id,nextMemory(get(c.id),g,t).S,t,examDay())-t;return`<button data-g="${g}">${n}<small>${g===1?'もう一度':d>9e4?'完了':d<=1?'明日':d+'日後'}</small></button>`}).join('')};
+$('grade').style.gridTemplateColumns='';
 $('grade').onclick=e=>{const g=+e.target.closest('button')?.dataset.g;if(!g||ses.g)return;ses.g=g;const it=ses.q[ses.i];record(it,g);if(g===1)addMiss(it);advance()};
 $('guess').onclick=()=>{const it=ses.q[ses.i],id=it.c.id,t=today(),p=it.prev,old=p&&{S:p[0],D:p[1],last:p[2]},m=nextMemory(old,2,t);const r=st.c[id];r[0]=+m.S.toFixed(3);r[1]=+m.D.toFixed(2);r[3]=nextDue(id,m.S,t,examDay());save();$('guess').hidden=true;$('nx').textContent=say(id)};
 $('next').onclick=advance;
-$('share').onclick=()=>{const l=st.log[today()]||[0,0],s=streakOf(st.log,today());copy(`今日の理社:${l[0]}問(正答率${Math.round(l[1]/Math.max(1,l[0])*100)}%)/連続${s.run}日/いま覚えている ${known()}/${cards.length}問/入試まであと${examDay()-cal()}日`,$('share'),'コピーしました。LINEなどにはりつけて送ろう')};
+$('share').onclick=()=>{const l=st.log[today()]||[0,0],s=streakOf(st.log,today());copy(`今日の勉強:${l[0]}問(正答率${Math.round(l[1]/Math.max(1,l[0])*100)}%)/連続${s.run}日/いま覚えている 理社${known()}/${NR}問・英語${knownE()}/${NE}問/入試まであと${examDay()-cal()}日`,$('share'),'コピーしました。LINEなどにはりつけて送ろう')};
 for(const k of['nai','goal'])$(k).oninput=()=>{st.set[k]=$(k).value;save();need()};
-$('pace').onchange=()=>{st.set.pace=+$('pace').value;save();pacenote()};$('mode').onchange=()=>{st.set.mode=$('mode').value;save()};
+$('pace').onchange=()=>{st.set.pace=+$('pace').value;save();pacenote()};for(const k of['paceE','voice'])$(k).onchange=()=>{st.set[k]=+$(k).value;save();pacenote()};$('mode').onchange=()=>{st.set.mode=$('mode').value;save()};
 $('exam').onchange=()=>{if($('exam').value){setExam($('exam').value);save()}};
 $('rws').oninput=e=>{if(e.target.dataset.rw){st.set.rw[+e.target.dataset.rw]=e.target.value;save()}};
 $('bk').onclick=()=>copy('RB1.'+btoa(unescape(encodeURIComponent(JSON.stringify(st)))),$('bkmsg'),'コピーしました。LINEのKeepメモなどに貼って保存してください。');
@@ -1072,7 +1901,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='home')h
 const ro=new ResizeObserver(()=>{if(view==='plan')curve()});ro.observe($('curve'));
 // 新しい版が出て読みこみ直されても、途中の回と画面を引きつぐ
 const hot=window.claude?.hot,start=d=>{if(d?.view==='play'&&d.ses?.q?.every(x=>C[x.id])){ses={...d.ses,q:d.ses.q.map(x=>({c:C[x.id],again:x.again,n:x.n})),miss:d.ses.miss.filter(i=>C[i]).map(i=>({c:C[i],f:face(C[i])}))};if(d.ses.g){if(d.ses.g===1&&(ses.q[ses.i].n||0)<2)ses.q.splice(Math.min(ses.q.length,ses.i+4),0,{c:ses.q[ses.i].c,again:true,n:(ses.q[ses.i].n||0)+1});else ses.done++;ses.i++}if(ses.i<ses.q.length){go('play');card()}else go('home')}else go(['units','plan','set'].includes(d?.view)?d.view:'home')};
-hot?.snapshot?.(()=>({view,ses:ses&&{i:ses.i,n:ses.n,done:ses.done,ok:ses.ok,left:ses.left,k0:ses.k0,unit:ses.unit,g:ses.g,pick:[],q:ses.q.map(x=>({id:x.c.id,again:x.again,n:x.n})),miss:ses.miss.map(m=>m.c.id)}}));
+hot?.snapshot?.(()=>({view,ses:ses&&{i:ses.i,n:ses.n,done:ses.done,ok:ses.ok,left:ses.left,k0:ses.k0,e0:ses.e0,unit:ses.unit,g:ses.g,pick:[],q:ses.q.map(x=>({id:x.c.id,again:x.again,n:x.n})),miss:ses.miss.map(m=>m.c.id)}}));
 go('home');hot?.ready?hot.ready(start):hot?.data&&start(hot.data);sync();
 }
 </script></body></html>
